@@ -12,12 +12,12 @@ Pattern: [Researcher A || Researcher B || Researcher C] → Synthesiser
 """
 
 import asyncio
+
 from google.adk.agents import LlmAgent, ParallelAgent, SequentialAgent
-from google.adk.tools import google_search
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
+from google.adk.tools import google_search
 from google.genai import types
-
 
 # ── Concurrent Researchers (run in parallel) ──────────────────────────────────
 tech_researcher = LlmAgent(
@@ -96,9 +96,7 @@ full_pipeline = SequentialAgent(
 # ── Run ───────────────────────────────────────────────────────────────────────
 async def main():
     session_service = InMemorySessionService()
-    session = await session_service.create_session(
-        app_name="parallel_app", user_id="user_01"
-    )
+    session = await session_service.create_session(app_name="parallel_app", user_id="user_01")
     runner = Runner(
         agent=full_pipeline,
         app_name="parallel_app",
@@ -112,9 +110,7 @@ async def main():
     async for event in runner.run_async(
         user_id="user_01",
         session_id=session.id,
-        new_message=types.Content(
-            role="user", parts=[types.Part(text=topic)]
-        ),
+        new_message=types.Content(role="user", parts=[types.Part(text=topic)]),
     ):
         if event.is_final_response():
             print("=== Synthesised Analysis ===")

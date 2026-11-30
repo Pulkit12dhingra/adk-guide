@@ -10,12 +10,12 @@ LlmAgent focused on a single responsibility.
 """
 
 import asyncio
+
 from google.adk.agents import LlmAgent
-from google.adk.tools import google_search
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
+from google.adk.tools import google_search
 from google.genai import types
-
 
 # ── Sub-Agent 1: Greeter ──────────────────────────────────────────────────────
 greeter_agent = LlmAgent(
@@ -85,9 +85,7 @@ coordinator = LlmAgent(
 # ── Run the multi-agent system ────────────────────────────────────────────────
 async def main():
     session_service = InMemorySessionService()
-    session = await session_service.create_session(
-        app_name="multi_agent_app", user_id="user_01"
-    )
+    session = await session_service.create_session(app_name="multi_agent_app", user_id="user_01")
     runner = Runner(
         agent=coordinator,
         app_name="multi_agent_app",
@@ -105,9 +103,7 @@ async def main():
         async for event in runner.run_async(
             user_id="user_01",
             session_id=session.id,
-            new_message=types.Content(
-                role="user", parts=[types.Part(text=query)]
-            ),
+            new_message=types.Content(role="user", parts=[types.Part(text=query)]),
         ):
             if event.is_final_response():
                 print(f"Agent: {event.content.parts[0].text}\n")

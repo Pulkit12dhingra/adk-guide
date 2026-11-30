@@ -11,12 +11,12 @@ on the server. You poll for completion using the interaction_id.
 This is perfect for tasks that could take minutes (deep research, complex analysis).
 """
 
-import os
 import asyncio
+import os
 import time
+
 import google.generativeai as genai
 from google.generativeai.types import InteractionsApiConfig
-
 
 genai.configure(api_key=os.environ["GOOGLE_API_KEY"])
 client = genai.GenerativeModel("gemini-2.5-pro")
@@ -33,7 +33,7 @@ async def submit_background_task(prompt: str) -> str:
     response = await client.interactions.create_async(
         contents=[{"role": "user", "parts": [{"text": prompt}]}],
         config=InteractionsApiConfig(
-            background=True,   # ← key flag: run asynchronously
+            background=True,  # ← key flag: run asynchronously
             generation_config={"thinking_summaries": "auto"},
         ),
     )

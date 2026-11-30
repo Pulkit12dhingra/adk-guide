@@ -13,15 +13,15 @@ Architecture:
                           → [Action Planner Agent]
 """
 
-import os
 import asyncio
+import os
+
 import google.generativeai as genai
 from google.adk.agents import LlmAgent
-from google.adk.tools import FunctionTool
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
+from google.adk.tools import FunctionTool
 from google.genai import types
-
 
 genai.configure(api_key=os.environ["GOOGLE_API_KEY"])
 
@@ -53,6 +53,7 @@ async def deep_research_tool(research_question: str) -> dict:
 
     # Poll until complete
     import asyncio as _asyncio
+
     while True:
         status = await client.interactions.get_async(interaction_id)
         if status.state == "COMPLETED":
@@ -114,9 +115,7 @@ coordinator = LlmAgent(
 # ── Run ───────────────────────────────────────────────────────────────────────
 async def main():
     session_service = InMemorySessionService()
-    session = await session_service.create_session(
-        app_name="research_app", user_id="user_01"
-    )
+    session = await session_service.create_session(app_name="research_app", user_id="user_01")
     runner = Runner(
         agent=coordinator,
         app_name="research_app",
@@ -133,9 +132,7 @@ async def main():
     async for event in runner.run_async(
         user_id="user_01",
         session_id=session.id,
-        new_message=types.Content(
-            role="user", parts=[types.Part(text=request)]
-        ),
+        new_message=types.Content(role="user", parts=[types.Part(text=request)]),
     ):
         if event.is_final_response():
             print("=== Coordinator Response ===")

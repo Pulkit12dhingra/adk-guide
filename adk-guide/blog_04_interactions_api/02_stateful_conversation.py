@@ -11,11 +11,11 @@ sending the full conversation history with every request, you pass
 This dramatically simplifies stateful agentic loops.
 """
 
-import os
 import asyncio
+import os
+
 import google.generativeai as genai
 from google.generativeai.types import InteractionsApiConfig
-
 
 genai.configure(api_key=os.environ["GOOGLE_API_KEY"])
 client = genai.GenerativeModel("gemini-2.5-flash")
@@ -84,7 +84,10 @@ async def run_conversation():
                 user_message, interaction_id
             )
 
-        print(f"Agent: {response_text[:300]}..." if len(response_text) > 300 else f"Agent: {response_text}")
+        if len(response_text) > 300:
+            print(f"Agent: {response_text[:300]}...")
+        else:
+            print(f"Agent: {response_text}")
         print(f"[Interaction ID: {interaction_id[:20]}...]\n")
 
     print(f"✓ Full conversation completed across {len(conversation_turns)} turns")

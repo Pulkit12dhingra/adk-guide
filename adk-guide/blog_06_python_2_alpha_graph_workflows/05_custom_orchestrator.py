@@ -12,19 +12,19 @@ Use case: Dynamic agent selection based on runtime context and cost budgets.
 """
 
 import asyncio
-from typing import AsyncGenerator, Optional
-from google.adk.agents import LlmAgent, BaseAgent
+from typing import AsyncGenerator
+
+from google.adk.agents import BaseAgent, LlmAgent
 from google.adk.agents.invocation_context import InvocationContext
 from google.adk.events import Event
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
-
 # ── Specialist Agents ─────────────────────────────────────────────────────────
 fast_agent = LlmAgent(
     name="fast_agent",
-    model="gemini-2.5-flash",         # faster, cheaper model
+    model="gemini-2.5-flash",  # faster, cheaper model
     instruction=(
         "You are a quick-response assistant. Provide concise, direct answers "
         "in 2-3 sentences. Prioritise speed over depth."
@@ -34,7 +34,7 @@ fast_agent = LlmAgent(
 
 deep_agent = LlmAgent(
     name="deep_agent",
-    model="gemini-2.5-pro",           # slower, more powerful model
+    model="gemini-2.5-pro",  # slower, more powerful model
     instruction=(
         "You are a deep analysis expert. Provide thorough, comprehensive "
         "analysis with reasoning, examples, and nuanced perspectives."
@@ -90,7 +90,16 @@ class SmartOrchestrator(BaseAgent):
         query_lower = query.lower()
 
         # Code-related keywords
-        code_keywords = ["code", "function", "class", "implement", "python", "typescript", "debug", "refactor"]
+        code_keywords = [
+            "code",
+            "function",
+            "class",
+            "implement",
+            "python",
+            "typescript",
+            "debug",
+            "refactor",
+        ]
         if any(k in query_lower for k in code_keywords):
             return "code_agent", "Code/technical query detected"
 
@@ -100,16 +109,22 @@ class SmartOrchestrator(BaseAgent):
             return "creative_agent", "Creative writing query detected"
 
         # Complexity heuristic: question length and complexity words
-        complex_keywords = ["analyse", "compare", "evaluate", "pros and cons", "comprehensive", "explain in depth", "why"]
+        complex_keywords = [
+            "analyse",
+            "compare",
+            "evaluate",
+            "pros and cons",
+            "comprehensive",
+            "explain in depth",
+            "why",
+        ]
         if len(query) > 100 or any(k in query_lower for k in complex_keywords):
             return "deep_agent", "Complex analytical query detected"
 
         # Default: fast response for simple queries
         return "fast_agent", "Simple query — fast response appropriate"
 
-    async def _run_async_impl(
-        self, ctx: InvocationContext
-    ) -> AsyncGenerator[Event, None]:
+    async def _run_async_impl(self, ctx: InvocationContext) -> AsyncGenerator[Event, None]:
         """
         Custom orchestration logic: classify then delegate to chosen agent.
         """
@@ -149,10 +164,18 @@ async def main():
     )
 
     queries = [
-        "What is ADK?",   # simple → fast_agent
-        "Write a Python function that implements a binary search tree with insert, delete, and search operations.",  # code → code_agent
-        "Write a short creative story about an AI agent discovering it can dream.",  # creative → creative_agent
-        "Comprehensively analyse the pros and cons of graph-based vs sequential agent orchestration in production AI systems.",  # complex → deep_agent
+        "What is ADK?",  # simple → fast_agent
+        (
+            "Write a Python function that implements a binary search tree with insert, delete, "
+            "and search operations."
+        ),  # code → code_agent
+        (
+            "Write a short creative story about an AI agent discovering it can dream."
+        ),  # creative → creative_agent
+        (
+            "Comprehensively analyse the pros and cons of graph-based vs sequential agent "
+            "orchestration in production AI systems."
+        ),  # complex → deep_agent
     ]
 
     print("=== Smart Orchestrator Demo ===\n")
@@ -162,9 +185,7 @@ async def main():
         async for event in runner.run_async(
             user_id="user_01",
             session_id=session.id,
-            new_message=types.Content(
-                role="user", parts=[types.Part(text=query)]
-            ),
+            new_message=types.Content(role="user", parts=[types.Part(text=query)]),
         ):
             if event.is_final_response():
                 text = event.content.parts[0].text
