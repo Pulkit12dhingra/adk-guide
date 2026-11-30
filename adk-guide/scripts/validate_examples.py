@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 LANGUAGES = {"python", "go", "typescript", "java"}
-STATUSES = {"ready-for-behavioural-tests", "needs-migration", "optional", "blocked"}
+STATUSES = {"ready-for-behavioural-tests", "needs-migration", "optional", "partial", "blocked"}
 VALIDATION_MODES = {"python_compile", "deferred"}
 ENV_PATTERNS = (
     re.compile(r"os\.getenv\(\s*['\"]([A-Z][A-Z0-9_]*)['\"]"),

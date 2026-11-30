@@ -57,7 +57,7 @@ Do not override `_run_async_impl()` merely to implement a route or graph. `BaseA
 
 ## Human approval boundary
 
-The migrated Blog 06 human-in-the-loop example uses `FunctionTool(require_confirmation=True)`. This ensures the tool call requests confirmation rather than executing immediately. The sample deliberately does not auto-approve. A host application must display the request, obtain an explicit decision, and resume the invocation correctly. The full approval/resume/denial integration and tests are tracked in ADK-10.
+The migrated Blog 06 human-in-the-loop example uses `FunctionTool(require_confirmation=True)`. This ensures the tool call requests confirmation rather than executing immediately. The sample deliberately does not auto-approve. A host application must display the request, obtain an explicit decision, and resume the invocation correctly. This repository does not provide the authenticated host approval UI or complete resume/denial lifecycle. Treat the sample as a confirmation-request API illustration; consuming applications must implement and test the host-owned approval flow.
 
 ## Testing
 

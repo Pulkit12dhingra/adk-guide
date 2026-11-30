@@ -22,7 +22,7 @@ The repository is an example collection, not a distributable Python package. `to
 
 | Language | Upstream state checked on 2026-11-30 | Current repository state | Required follow-up |
 |---|---|---|---|
-| Python | ADK 2.15.1; Python 3.11+ | Lockfile previously resolved ADK 1.28.0 | Upgrade baseline and migrate 1.x-specific execution/session patterns. |
+| Python | ADK 2.15.1; Python 3.11+ | Updated project baseline: locked ADK 2.15.1 and Google Gen AI SDK 2.34.0; current Python examples and regression suite are maintained against this line. | Keep the lockfile committed; validate workflow, event, state and persistence behaviour when upgrading. |
 | TypeScript | @google/adk 2.5.0 and @google/adk-devtools 2.5.0; official quickstart requires Node.js 24.13.0+ and npm 11.8.0+ | Updated in ADK-15 TypeScript PR: exact ADK/devtools 2.5.0, lockfile committed, NodeNext ESM config | All four Blog 05 samples type-check and build without model credentials; event helper, Zod-based FunctionTool and plugin APIs migrated. |
 | Go | ADK Go v2.8.0 released 2026-11-16; Go 1.26.10+ required | Updated in ADK-15 Go PR: module google.golang.org/adk/v2 v2.8.0, Go 1.26.10 directive and committed go.sum | All four examples compile; deterministic tool tests, vet and race tests run without model credentials. |
 | Java | ADK Java 1.15.0 release on 2026-11-18; Java 17+ and Maven 3.9+ | Updated in ADK-15 Java PR: com.google.adk:google-adk:1.15.0, Java 17 compiler target, standalone Maven project and Maven Wrapper 3.9.11 | Maven clean verify compiles the agent and runs offline timezone/tool tests; model-backed execution remains opt-in. Java has its own release line; do not infer Java 2.0 from Python/Go/TypeScript 2.0. |
@@ -61,11 +61,11 @@ The official migration guide identifies several changes that are directly releva
 4. **Retries and HITL:** Broad `except Exception` blocks can hide failures from framework retry handling. Catching `BaseException` can swallow workflow interruption signals used for human input.
 5. **Workflow semantics:** Python `SequentialAgent`, `ParallelAgent` and `LoopAgent` template agents are deprecated in favour of `Workflow` graphs. New Python examples use `Workflow`, `START`, `JoinNode` and conditional routes. Do not describe a sequential/parallel composition as an arbitrary DAG unless the code actually builds a graph with dependencies and routes.
 
-The existing Python examples primarily use familiar agent, runner and session imports. Import success alone does not prove semantic compatibility; each example needs behavioural tests as it is migrated.
+The example inventory distinguishes syntax-only validation, construction tests and behavioural execution tests. Import or compile success alone does not prove semantic compatibility; consult the per-example evidence before reusing a historical sample.
 
 ## Interactions API dependency decision
 
-The current Interactions API documentation supports the unified Google Gen AI SDK (`google-genai` Python 2.3.0 or later) and explicitly says the legacy `google-generativeai` SDK does not support the Interactions API. The project therefore declares `google-genai` directly and does not install `google-generativeai` in the default environment. The Blog 04 Interactions examples have been migrated to `from google import genai` and the current `client.aio.interactions` interface in ADK-06. The private `interactions-api-transport` package has been removed; the ADK integration uses ordinary `FunctionTool` wrappers around the public SDK.
+The current Interactions API documentation supports the unified Google Gen AI SDK (`google-genai` Python 2.3.0 or later) and explicitly says the legacy `google-generativeai` SDK does not support the Interactions API. The project therefore declares `google-genai` directly and does not install `google-generativeai` in the default environment. The Blog 04 Interactions examples have been migrated to `from google import genai` and the current `client.aio.interactions` interface. The private `interactions-api-transport` package has been removed; the ADK integration uses ordinary `FunctionTool` wrappers around the public SDK.
 
 Reference: [Interactions API supported SDKs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions) and [Python Gen AI SDK Interactions guide](https://googleapis.github.io/python-genai/index.html#interactions).
 
@@ -94,4 +94,4 @@ Reference: [Interactions API supported SDKs](https://docs.cloud.google.com/gemin
 - `uv lock --check`: passed.
 - Live model calls and cloud deployment were not run; no API credentials were used.
 
-The host used for this validation had Python 3.12.7 selected by uv. Multi-version CI coverage is part of ADK-02. The host's Go 1.26.0 is below the current ADK Go README's 1.26.10 minimum, so Go build validation is deferred to ADK-15 with a compliant toolchain.
+The baseline dependency validation ran on Python 3.12.7 selected by uv. The ADK-15 language implementations were subsequently validated locally with their required toolchains: Go tests/build/vet/race checks, TypeScript clean install/type-check/build, and Java Maven clean verify (including offline verification and five JUnit tests). The repository Python regression suite passed with 205 tests and 2 skips; the catalogue validator checked 57 examples. These are local results; consult GitHub Actions for the status of any specific remote workflow run.
