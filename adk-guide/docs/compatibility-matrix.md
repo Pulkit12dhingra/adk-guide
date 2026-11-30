@@ -50,7 +50,7 @@ The existing Python examples primarily use familiar agent, runner and session im
 
 ## Interactions API dependency decision
 
-The current Interactions API documentation supports the unified Google Gen AI SDK (`google-genai` Python 2.3.0 or later) and explicitly says the legacy `google-generativeai` SDK does not support the Interactions API. The project therefore declares `google-genai` directly and does not install `google-generativeai` in the default environment. The existing Blog 04 Interactions examples must be migrated to `from google import genai` and the current `client.interactions` interface in ADK-06. The private `interactions-api-transport` package is not part of the public default installation and must be separately validated or removed from the supported path.
+The current Interactions API documentation supports the unified Google Gen AI SDK (`google-genai` Python 2.3.0 or later) and explicitly says the legacy `google-generativeai` SDK does not support the Interactions API. The project therefore declares `google-genai` directly and does not install `google-generativeai` in the default environment. The Blog 04 Interactions examples have been migrated to `from google import genai` and the current `client.aio.interactions` interface in ADK-06. The private `interactions-api-transport` package has been removed; the ADK integration uses ordinary `FunctionTool` wrappers around the public SDK.
 
 Reference: [Interactions API supported SDKs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions) and [Python Gen AI SDK Interactions guide](https://googleapis.github.io/python-genai/index.html#interactions).
 

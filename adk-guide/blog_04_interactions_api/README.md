@@ -15,10 +15,14 @@ and the fully managed Gemini Deep Research Agent. Key features:
 - `02_stateful_conversation.py` — Multi-turn conversation using `previous_interaction_id`
 - `03_background_execution.py` — Long-running tasks with background mode
 - `04_deep_research_agent.py` — Using the built-in Deep Research Agent
-- `05_adk_with_interactions_transport.py` — Connecting ADK agents via Interactions API transport
+- `05_adk_with_interactions_adapter.py` — Calling the public Interactions API from ADK FunctionTools
 
 ## Setup
 ```bash
-pip install google-adk google-generativeai interactions-api-transport
+cd adk-guide
+uv sync --locked --group dev
 export GOOGLE_API_KEY="your-gemini-api-key"
+# Or configure Vertex AI with GOOGLE_GENAI_USE_VERTEXAI=true and ADC.
 ```
+
+The examples use the supported `google-genai` SDK. The legacy `google-generativeai` package and the private `interactions-api-transport` package are not used. See [the current integration guide](../docs/interactions-api.md) for storage, background execution, timeouts and privacy behaviour.
