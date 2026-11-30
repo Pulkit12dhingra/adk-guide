@@ -830,6 +830,29 @@
       ],
       "run": "uv run python -m examples.resilience.agent_deadline",
       "validation": "python_compile"
+    },
+    {
+      "id": "adk2-observability-tracing-cost",
+      "path": "examples/observability/agent.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI credentials only for model-backed run"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL",
+        "ADK_OBSERVABILITY_DIR",
+        "MODEL_INPUT_USD_PER_MILLION",
+        "MODEL_OUTPUT_USD_PER_MILLION",
+        "ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS",
+        "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"
+      ],
+      "run": "uv run python -m examples.observability.agent",
+      "validation": "python_compile"
     }
   ]
 }

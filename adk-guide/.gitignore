@@ -55,3 +55,6 @@ evaluation/results/
 
 # Local application-level checkpoints from resilience examples
 data/resilience/
+
+# Local OpenTelemetry traces and metadata-only observability events
+data/observability/

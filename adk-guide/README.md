@@ -278,3 +278,19 @@ uv run --project adk-guide --group dev pre-commit install --config .pre-commit-c
 The default CI matrix covers Python 3.11–3.14 and does not use API keys or call live models. The example catalogue is in `examples/manifest.json`; its validator checks paths, metadata, declared environment variables and Python syntax without executing examples. Optional integration extras are validated separately from the core job.
 
 For local credentials, copy `.env.example` to `.env` and fill only the values needed for the selected example. `.env` is ignored by Git.
+
+## Observability, tracing and cost estimates
+
+The observability example uses ADK callbacks and OpenTelemetry to capture run/model/tool latency, status, tool retry attempts, provider token usage and optional cost estimates. It uses ADK's local SQLite span exporter and a metadata-only JSONL sink; no hosted telemetry vendor is required.
+
+- Example: `examples/observability/agent.py`
+- Guide: [Observability, Tracing and Cost](docs/observability.md)
+- Notebook: `notebook_examples/10_observability.ipynb`
+
+Run the offline tests with no credentials:
+
+```bash
+uv run --no-sync python -m pytest tests/test_observability.py -q
+```
+
+The model-backed run requires credentials. Prompt and response content capture is explicitly disabled. Cost remains unknown unless you supply explicit per-model token rates; estimates are not invoices.
