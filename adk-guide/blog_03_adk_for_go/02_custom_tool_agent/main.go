@@ -1,176 +1,161 @@
-// Blog 03 — ADK for Go (November 2025)
-// Example 2: Agent with a Custom Go Tool
+// Blog 03 — ADK for Go (updated for ADK Go v2.8.0).
+// Agent with bounded, deterministic timezone tools.
 //
-// Source: https://developers.googleblog.com/announcing-the-agent-development-kit-for-go-build-powerful-ai-agents-with-your-favorite-languages/
+// Run from this directory:
 //
-// Custom Go functions can be registered as agent tools. ADK uses struct
-// tags and type reflection to generate the JSON schema the LLM needs
-// to understand when and how to call each function.
-//
-// Run:
-//   export GOOGLE_API_KEY="your-api-key"
-//   go run main.go
-
+//	export GOOGLE_API_KEY="your-api-key"
+//	go run ./02_custom_tool_agent
 package main
 
 import (
 	"context"
 	"fmt"
 	"log"
+	"os"
+	"os/signal"
 	"strings"
 	"time"
 
-	"google.golang.org/adk/agents"
-	"google.golang.org/adk/models/google_llm"
-	"google.golang.org/adk/runners"
-	"google.golang.org/adk/sessions"
-	"google.golang.org/adk/tools"
+	"google.golang.org/genai"
+
+	"google.golang.org/adk/v2/agent"
+	"google.golang.org/adk/v2/agent/llmagent"
+	"google.golang.org/adk/v2/cmd/launcher"
+	"google.golang.org/adk/v2/cmd/launcher/full"
+	"google.golang.org/adk/v2/model/gemini"
+	"google.golang.org/adk/v2/tool"
+	"google.golang.org/adk/v2/tool/functiontool"
 )
 
-// ── Tool 1: Get current time ─────────────────────────────────────────────────
-
-// GetTimeInput represents the input parameters for GetCurrentTime.
-type GetTimeInput struct {
-	City string `json:"city" description:"The city name to get the current time for (e.g., 'Tokyo', 'London')."`
+var cityTimezones = map[string]string{
+	"berlin": "Europe/Berlin", "delhi": "Asia/Kolkata", "kolkata": "Asia/Kolkata",
+	"london": "Europe/London", "mumbai": "Asia/Kolkata", "new york": "America/New_York",
+	"sydney": "Australia/Sydney", "tokyo": "Asia/Tokyo",
 }
 
-// GetTimeOutput represents the output of GetCurrentTime.
+type GetTimeInput struct {
+	City string `json:"city" jsonschema:"City name, for example Tokyo or London"`
+}
+
 type GetTimeOutput struct {
 	City        string `json:"city"`
 	CurrentTime string `json:"current_time"`
 	Timezone    string `json:"timezone"`
 }
 
-// GetCurrentTime returns the current time for a given city.
-func GetCurrentTime(ctx context.Context, input GetTimeInput) (*GetTimeOutput, error) {
-	timezones := map[string]string{
-		"london":   "Europe/London",
-		"tokyo":    "Asia/Tokyo",
-		"new york": "America/New_York",
-		"sydney":   "Australia/Sydney",
-		"berlin":   "Europe/Berlin",
-	}
-
-	tz, ok := timezones[strings.ToLower(input.City)]
-	if !ok {
-		tz = "UTC"
-	}
-
-	loc, err := time.LoadLocation(tz)
-	if err != nil {
-		return nil, fmt.Errorf("unknown timezone %q: %w", tz, err)
-	}
-
-	now := time.Now().In(loc)
-	return &GetTimeOutput{
-		City:        input.City,
-		CurrentTime: now.Format("15:04:05 MST, Monday 2 January 2006"),
-		Timezone:    tz,
-	}, nil
-}
-
-// ── Tool 2: Calculate time difference ────────────────────────────────────────
-
-// TimeDiffInput holds two city names for time zone comparison.
 type TimeDiffInput struct {
-	CityA string `json:"city_a" description:"The first city name."`
-	CityB string `json:"city_b" description:"The second city name."`
+	CityA string `json:"city_a" jsonschema:"First city name"`
+	CityB string `json:"city_b" jsonschema:"Second city name"`
 }
 
-// TimeDiffOutput holds the computed time difference.
 type TimeDiffOutput struct {
-	CityA       string `json:"city_a"`
-	CityB       string `json:"city_b"`
-	DiffHours   int    `json:"difference_hours"`
-	Description string `json:"description"`
+	CityA          string `json:"city_a"`
+	CityB          string `json:"city_b"`
+	DifferenceMins int    `json:"difference_minutes"`
+	Description    string `json:"description"`
 }
 
-// GetTimeDifference calculates the hour difference between two cities.
-func GetTimeDifference(ctx context.Context, input TimeDiffInput) (*TimeDiffOutput, error) {
-	tzMap := map[string]string{
-		"london":   "Europe/London",
-		"tokyo":    "Asia/Tokyo",
-		"new york": "America/New_York",
-		"sydney":   "Australia/Sydney",
-		"berlin":   "Europe/Berlin",
+func locationForCity(city string) (string, *time.Location, error) {
+	timezone, ok := cityTimezones[strings.ToLower(strings.TrimSpace(city))]
+	if !ok {
+		return "", nil, fmt.Errorf("unsupported city %q; supported cities: Berlin, Delhi, Kolkata, London, Mumbai, New York, Sydney and Tokyo", city)
 	}
-
-	tzA := tzMap[strings.ToLower(input.CityA)]
-	tzB := tzMap[strings.ToLower(input.CityB)]
-	if tzA == "" { tzA = "UTC" }
-	if tzB == "" { tzB = "UTC" }
-
-	locA, _ := time.LoadLocation(tzA)
-	locB, _ := time.LoadLocation(tzB)
-
-	now := time.Now()
-	offsetA := now.In(locA).UTC().Sub(now.UTC())
-	offsetB := now.In(locB).UTC().Sub(now.UTC())
-	diff := int((offsetB - offsetA).Hours())
-
-	description := fmt.Sprintf(
-		"%s is %d hours ahead of %s", input.CityB, diff, input.CityA,
-	)
-	if diff < 0 {
-		description = fmt.Sprintf(
-			"%s is %d hours behind %s", input.CityB, -diff, input.CityA,
-		)
+	location, err := time.LoadLocation(timezone)
+	if err != nil {
+		return "", nil, fmt.Errorf("load timezone %q: %w", timezone, err)
 	}
+	return timezone, location, nil
+}
 
-	return &TimeDiffOutput{
-		CityA: input.CityA, CityB: input.CityB,
-		DiffHours: diff, Description: description,
+func currentTimeAt(city string, now time.Time) (GetTimeOutput, error) {
+	timezone, location, err := locationForCity(city)
+	if err != nil {
+		return GetTimeOutput{}, err
+	}
+	return GetTimeOutput{
+		City:        city,
+		CurrentTime: now.In(location).Format("15:04:05 MST, Monday 2 January 2006"),
+		Timezone:    timezone,
 	}, nil
 }
 
-// ── Main ──────────────────────────────────────────────────────────────────────
+func timeDifferenceAt(cityA, cityB string, now time.Time) (TimeDiffOutput, error) {
+	_, locationA, err := locationForCity(cityA)
+	if err != nil {
+		return TimeDiffOutput{}, err
+	}
+	_, locationB, err := locationForCity(cityB)
+	if err != nil {
+		return TimeDiffOutput{}, err
+	}
+
+	_, offsetA := now.In(locationA).Zone()
+	_, offsetB := now.In(locationB).Zone()
+	differenceMinutes := (offsetB - offsetA) / 60
+	absoluteMinutes := differenceMinutes
+	direction := "ahead of"
+	if absoluteMinutes < 0 {
+		absoluteMinutes = -absoluteMinutes
+		direction = "behind"
+	}
+	description := fmt.Sprintf("%s is %d hours %d minutes %s %s",
+		cityB, absoluteMinutes/60, absoluteMinutes%60, direction, cityA)
+
+	return TimeDiffOutput{
+		CityA: cityA, CityB: cityB,
+		DifferenceMins: differenceMinutes,
+		Description:    description,
+	}, nil
+}
+
+func getCurrentTime(_ agent.Context, input GetTimeInput) (GetTimeOutput, error) {
+	return currentTimeAt(input.City, time.Now())
+}
+
+func getTimeDifference(_ agent.Context, input TimeDiffInput) (TimeDiffOutput, error) {
+	return timeDifferenceAt(input.CityA, input.CityB, time.Now())
+}
 
 func main() {
-	ctx := context.Background()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
 
-	model, _ := google_llm.NewGemini("gemini-2.5-flash")
-
-	// Register custom Go functions as tools
-	timeTool, err := tools.NewFunctionTool(
-		"get_current_time",
-		"Returns the current time in a specified city.",
-		GetCurrentTime,
-	)
+	apiKey := os.Getenv("GOOGLE_API_KEY")
+	if apiKey == "" {
+		log.Fatal("GOOGLE_API_KEY is required to run this model-backed example")
+	}
+	model, err := gemini.NewModel(ctx, "gemini-flash-latest", &genai.ClientConfig{APIKey: apiKey})
 	if err != nil {
-		log.Fatalf("tool error: %v", err)
+		log.Fatalf("create Gemini model: %v", err)
 	}
 
-	diffTool, _ := tools.NewFunctionTool(
-		"get_time_difference",
-		"Calculates the time difference in hours between two cities.",
-		GetTimeDifference,
-	)
-
-	rootAgent, _ := agents.NewLlmAgent(agents.LlmAgentConfig{
-		Name:  "time_assistant",
-		Model: model,
-		Instruction: "You are a world clock assistant. Use your tools to answer " +
-			"questions about time in different cities.",
-		Tools: []tools.Tool{timeTool, diffTool},
-	})
-
-	sessionService := sessions.NewInMemorySessionService()
-	session, _ := sessionService.CreateSession(ctx, "time_app", "user_01", nil)
-	runner, _ := runners.NewRunner(runners.RunnerConfig{
-		Agent: rootAgent, AppName: "time_app", SessionService: sessionService,
-	})
-
-	queries := []string{
-		"What time is it in Tokyo right now?",
-		"What's the time difference between London and Sydney?",
+	timeTool, err := functiontool.New(functiontool.Config{
+		Name: "get_current_time", Description: "Returns the current local time for a supported city.",
+	}, getCurrentTime)
+	if err != nil {
+		log.Fatalf("create current-time tool: %v", err)
+	}
+	diffTool, err := functiontool.New(functiontool.Config{
+		Name: "get_time_difference", Description: "Returns the current UTC-offset difference between two supported cities in minutes.",
+	}, getTimeDifference)
+	if err != nil {
+		log.Fatalf("create time-difference tool: %v", err)
 	}
 
-	for _, q := range queries {
-		fmt.Printf("User: %s\n", q)
-		for event := range runner.RunAsync(ctx, "user_01", session.ID, q) {
-			if event.IsFinalResponse() {
-				fmt.Printf("Agent: %s\n\n", event.Content.Parts[0].Text)
-			}
-		}
+	rootAgent, err := llmagent.New(llmagent.Config{
+		Name:        "time_assistant",
+		Model:       model,
+		Description: "A world clock assistant for a fixed set of supported cities.",
+		Instruction: "You are a world clock assistant. Use the tools for current times and time differences. If a city is unsupported, explain the supported-city limitation rather than guessing.",
+		Tools:       []tool.Tool{timeTool, diffTool},
+	})
+	if err != nil {
+		log.Fatalf("create agent: %v", err)
+	}
+
+	config := &launcher.Config{AgentLoader: agent.NewSingleLoader(rootAgent)}
+	l := full.NewLauncher()
+	if err := l.Execute(ctx, config, os.Args[1:]); err != nil {
+		log.Fatalf("run ADK: %v\n\n%s", err, l.CommandLineSyntax())
 	}
 }

@@ -84,7 +84,7 @@ This inventory separates syntax/import validation from behavioural validation. A
 
 | Example group | Current classification | Evidence / issue | Planned action |
 |---|---|---|---|
-| Go Blog 03 | Requires major migration | `go.mod` uses `google.golang.org/adk v0.1.0` and Go 1.22; current ADK Go 2.x uses `google.golang.org/adk/v2` and requires Go 1.26.10+. | Update module path, toolchain and examples in ADK-15. |
+| Go Blog 03 | Current SDK APIs; offline compile and tests verified | ADK Go v2.8.0, Go 1.26.10 directive, committed go.sum; all four examples compile. Custom timezone tools have deterministic tests; A2A uses the current remote-agent API; database tools use the current MCP toolset with an explicit allowlist and confirmation. | Keep go test ./..., go vet ./... and go test -race ./... as credential-free gates; service/model execution remains opt-in. |
 | TypeScript Blog 05 | Current SDK APIs; offline build verified | ADK/devtools 2.5.0 with committed npm lockfile; all four samples pass strict TypeScript type-check and build. Migrated final-response checks to isFinalResponse, tools to Zod-backed object configuration, and event observation to BasePlugin. The code-inspection sample does not execute supplied code. | Keep npm ci, npm run typecheck and npm run build as credential-free gates; model-backed execution remains opt-in. |
 | Java Blog 02 | Not reproducibly buildable yet | Repository contains a source file with a documented Maven coordinate at 0.1.0 but no Maven/Gradle project descriptor. Current Java ADK release line is 1.15.0. | Verify coordinates/JDK and add a reproducible build in ADK-15. |
 

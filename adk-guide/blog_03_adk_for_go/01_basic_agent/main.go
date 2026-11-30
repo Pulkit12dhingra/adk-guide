@@ -1,82 +1,57 @@
-// Blog 03 — ADK for Go (November 2025)
-// Example 1: Basic Agent with Google Search
+// Blog 03 — ADK for Go (updated for ADK Go v2.8.0).
+// Basic agent with Gemini and Google Search.
 //
-// Source: https://developers.googleblog.com/announcing-the-agent-development-kit-for-go-build-powerful-ai-agents-with-your-favorite-languages/
+// Run from this directory:
 //
-// The simplest ADK Go agent — connects to Gemini and uses Google Search
-// to answer user questions.
-//
-// Run:
-//   export GOOGLE_API_KEY="your-api-key"
-//   go run main.go
-
+//	export GOOGLE_API_KEY="your-api-key"
+//	go run ./01_basic_agent
 package main
 
 import (
 	"context"
-	"fmt"
 	"log"
+	"os"
+	"os/signal"
 
-	"google.golang.org/adk/agents"
-	"google.golang.org/adk/models/google_llm"
-	"google.golang.org/adk/runners"
-	"google.golang.org/adk/sessions"
-	"google.golang.org/adk/tools"
+	"google.golang.org/genai"
+
+	"google.golang.org/adk/v2/agent"
+	"google.golang.org/adk/v2/agent/llmagent"
+	"google.golang.org/adk/v2/cmd/launcher"
+	"google.golang.org/adk/v2/cmd/launcher/full"
+	"google.golang.org/adk/v2/model/gemini"
+	"google.golang.org/adk/v2/tool"
+	"google.golang.org/adk/v2/tool/geminitool"
 )
 
 func main() {
-	ctx := context.Background()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
 
-	// ── Create the Gemini model ──────────────────────────────────────────────
-	model, err := google_llm.NewGemini("gemini-2.5-flash")
-	if err != nil {
-		log.Fatalf("failed to create model: %v", err)
+	apiKey := os.Getenv("GOOGLE_API_KEY")
+	if apiKey == "" {
+		log.Fatal("GOOGLE_API_KEY is required to run this model-backed example")
 	}
 
-	// ── Build the agent ──────────────────────────────────────────────────────
-	rootAgent, err := agents.NewLlmAgent(agents.LlmAgentConfig{
+	model, err := gemini.NewModel(ctx, "gemini-flash-latest", &genai.ClientConfig{APIKey: apiKey})
+	if err != nil {
+		log.Fatalf("create Gemini model: %v", err)
+	}
+
+	rootAgent, err := llmagent.New(llmagent.Config{
 		Name:        "search_assistant",
 		Model:       model,
-		Description: "An assistant that can search the web.",
-		Instruction: "You are a helpful assistant. Answer user questions using " +
-			"Google Search when needed. Be concise and accurate.",
-		Tools: []tools.Tool{
-			tools.GoogleSearch, // built-in Google Search tool
-		},
+		Description: "An assistant that answers questions using Google Search.",
+		Instruction: "You are a helpful assistant. Use Google Search when current or sourced information is needed. Be concise and cite sources when available.",
+		Tools:       []tool.Tool{geminitool.GoogleSearch{}},
 	})
 	if err != nil {
-		log.Fatalf("failed to create agent: %v", err)
+		log.Fatalf("create agent: %v", err)
 	}
 
-	// ── Set up session service and runner ────────────────────────────────────
-	sessionService := sessions.NewInMemorySessionService()
-	session, err := sessionService.CreateSession(ctx, "search_app", "user_01", nil)
-	if err != nil {
-		log.Fatalf("failed to create session: %v", err)
-	}
-
-	runner, err := runners.NewRunner(runners.RunnerConfig{
-		Agent:          rootAgent,
-		AppName:        "search_app",
-		SessionService: sessionService,
-	})
-	if err != nil {
-		log.Fatalf("failed to create runner: %v", err)
-	}
-
-	// ── Run a query ──────────────────────────────────────────────────────────
-	query := "What are the main features of Google ADK for Go?"
-	fmt.Printf("User: %s\n\n", query)
-
-	eventCh := runner.RunAsync(ctx, "user_01", session.ID, query)
-
-	for event := range eventCh {
-		if event.Error != nil {
-			log.Printf("error: %v", event.Error)
-			continue
-		}
-		if event.IsFinalResponse() {
-			fmt.Printf("Agent: %s\n", event.Content.Parts[0].Text)
-		}
+	config := &launcher.Config{AgentLoader: agent.NewSingleLoader(rootAgent)}
+	l := full.NewLauncher()
+	if err := l.Execute(ctx, config, os.Args[1:]); err != nil {
+		log.Fatalf("run ADK: %v\n\n%s", err, l.CommandLineSyntax())
 	}
 }
