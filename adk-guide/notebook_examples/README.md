@@ -1,0 +1,18 @@
+# Notebook examples
+
+The notebooks are hands-on, credential-free companions to the maintained Python examples. They use local fixtures and temporary SQLite databases unless a notebook explicitly documents otherwise.
+
+Install the optional notebook environment:
+
+```bash
+uv sync --locked --group dev --extra notebooks
+uv run jupyter lab notebook_examples/
+```
+
+Do not put API keys, customer data or private documents in committed notebooks. Clear outputs before committing and keep all fixture content synthetic.
+
+## Current notebooks
+
+- `07_grounded_rag.ipynb` — deterministic ingestion, SQLite FTS5 retrieval, tenant isolation, evidence qualification, source IDs, citation validation, untrusted-context boundaries and document deletion.
+
+The notebook intentionally uses lexical FTS5 retrieval rather than an embedding/vector database. It is a low-cost, reproducible baseline for understanding the RAG data path before adding a semantic retriever.

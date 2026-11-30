@@ -70,6 +70,8 @@ Reference: [Interactions API supported SDKs](https://docs.cloud.google.com/gemin
 - MCP examples install with `uv sync --extra mcp`.
 - SQLAlchemy-backed persistent sessions install with `uv sync --extra db`; this is intentionally excluded from the default install.
 - Agent Platform deployment examples install with `uv sync --extra agent-platform`.
+- Jupyter walkthroughs install with `uv sync --extra notebooks`; notebook execution is validated in a separate optional CI job and does not affect the core install.
+- The grounded RAG baseline uses Python stdlib SQLite FTS5; no vector database or embedding service is required.
 - Do not add `google-generativeai` or the old `google-cloud-aiplatform[agent_engines]` line alongside the ADK 2.15.1 baseline: their Google Gen AI dependency constraints conflict with `google-genai>=2.34`.
 - LiteLLM is not a direct dependency of the core examples. If an optional integration brings it transitively, use the lockfile and current upstream constraints rather than carrying a stale direct pin for the March 2026 1.82.7/1.82.8 incident.
 - Private-index dependencies must never block the default install or credential-free CI.

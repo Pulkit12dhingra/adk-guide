@@ -622,6 +622,79 @@
       ],
       "run": "uv run python examples/integrations/a2a/client_agent.py",
       "validation": "python_compile"
+    },
+    {
+      "id": "adk2-local-rag-ingestion",
+      "path": "examples/rag/ingest_fixtures.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev"
+      ],
+      "environment": [],
+      "run": "uv run python -m examples.rag.ingest_fixtures",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-local-rag-retrieval",
+      "path": "examples/rag/local_rag.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "SQLite build with FTS5 enabled",
+        "uv sync --locked --group dev"
+      ],
+      "environment": [],
+      "run": "uv run python -m examples.rag.local_rag",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-grounded-rag-agent",
+      "path": "examples/rag/rag_agent.py",
+      "language": "python",
+      "status": "optional",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL"
+      ],
+      "run": "uv run python -m examples.rag.rag_agent",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-grounded-rag-notebook",
+      "path": "notebook_examples/07_grounded_rag.ipynb",
+      "language": "python",
+      "status": "optional",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev --extra notebooks",
+        "JupyterLab"
+      ],
+      "environment": [],
+      "run": "uv sync --locked --group dev --extra notebooks && uv run jupyter lab notebook_examples/07_grounded_rag.ipynb",
+      "validation": "deferred"
+    },
+    {
+      "id": "adk2-local-rag-evaluation",
+      "path": "scripts/evaluate_rag.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "SQLite build with FTS5 enabled"
+      ],
+      "environment": [],
+      "run": "uv run python -m scripts.evaluate_rag",
+      "validation": "python_compile"
     }
   ]
 }

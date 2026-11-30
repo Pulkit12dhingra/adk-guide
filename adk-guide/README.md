@@ -26,7 +26,7 @@ The Python project uses a committed `uv.lock` and a current ADK 2.x baseline. In
 cd adk-guide
 uv sync                         # Core Python ADK examples
 uv sync --extra mcp             # Blog 01 MCP tool example
-uv sync --extra a2a             # Optional A2A integration examples (ADK-07)
+uv sync --extra a2a             # Optional A2A integration examples (ADK-06)
 uv sync --extra agent-platform  # Optional Agent Platform deployment example
 
 export GOOGLE_API_KEY="your-gemini-api-key"
@@ -69,6 +69,27 @@ uv run python examples/workflows/workflow_patterns.py
 ```
 
 See [Workflow Graph Patterns](docs/workflow-graphs.md) for graph validation, joins, routing and migration notes.
+
+---
+
+## Grounded RAG reference pattern
+
+The local RAG examples use SQLite FTS5 for deterministic lexical retrieval, with tenant-scoped search, idempotent ingestion, stable source IDs, evidence qualification, citation membership checks and prompt-injection-aware context boundaries. No vector database or hosted service is required.
+
+- Example code: `examples/rag/`
+- Documentation: [Grounded RAG](docs/grounded-rag.md)
+- Notebook walkthrough: `notebook_examples/07_grounded_rag.ipynb`
+
+Run the local demo and offline tests:
+
+```bash
+uv run python -m examples.rag.ingest_fixtures
+uv run python -m examples.rag.local_rag
+uv run python -m scripts.evaluate_rag
+uv run --no-sync python -m pytest tests/test_local_rag.py -q
+```
+
+The optional model-backed ADK agent requires Google Gen AI credentials. The retrieval path uses lexical BM25, not vector/semantic search.
 
 ---
 
