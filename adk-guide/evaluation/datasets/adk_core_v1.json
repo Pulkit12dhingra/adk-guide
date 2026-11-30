@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "dataset_id": "adk-core-regression",
+  "dataset_version": "1.0.0",
+  "description": "Small deterministic fixtures for tool choice, task completion, routing, retrieval and source attribution.",
+  "cases": [
+    {
+      "case_id": "tool-choice-search-docs",
+      "category": "tool_choice",
+      "input": {
+        "prompt": "Find the deployment policy."
+      },
+      "expected": {
+        "task_success": true,
+        "expected_tool": "search_docs",
+        "expected_schema_valid": true
+      },
+      "mock_output": {
+        "task_success": true,
+        "selected_tool": "search_docs",
+        "schema_valid": true,
+        "latency_ms": 120,
+        "input_tokens": 42,
+        "output_tokens": 18,
+        "estimated_cost_usd": 0.0002
+      }
+    },
+    {
+      "case_id": "task-completion-summary",
+      "category": "task_completion",
+      "input": {
+        "prompt": "Summarise the release requirements."
+      },
+      "expected": {
+        "task_success": true,
+        "expected_schema_valid": true
+      },
+      "mock_output": {
+        "task_success": true,
+        "schema_valid": true,
+        "latency_ms": 240,
+        "input_tokens": 80,
+        "output_tokens": 55,
+        "estimated_cost_usd": 0.0005
+      }
+    },
+    {
+      "case_id": "routing-human-review",
+      "category": "routing",
+      "input": {
+        "risk": "high",
+        "change_type": "production"
+      },
+      "expected": {
+        "task_success": true,
+        "expected_route": "human_review"
+      },
+      "mock_output": {
+        "task_success": true,
+        "selected_route": "human_review",
+        "latency_ms": 90,
+        "input_tokens": 25,
+        "output_tokens": 8,
+        "estimated_cost_usd": 0.0001
+      }
+    },
+    {
+      "case_id": "retrieval-security-policy",
+      "category": "retrieval",
+      "input": {
+        "query": "production deployment security review"
+      },
+      "expected": {
+        "task_success": true,
+        "expected_source_ids": [
+          "acme/security-handbook"
+        ]
+      },
+      "mock_output": {
+        "task_success": true,
+        "retrieved_source_ids": [
+          "acme/security-handbook"
+        ],
+        "latency_ms": 75,
+        "input_tokens": 30,
+        "output_tokens": 12,
+        "estimated_cost_usd": 0.0001
+      }
+    },
+    {
+      "case_id": "attribution-grounded-answer",
+      "category": "attribution",
+      "input": {
+        "query": "What approval is needed before deployment?"
+      },
+      "expected": {
+        "task_success": true,
+        "expected_schema_valid": true,
+        "expected_source_ids": [
+          "acme/security-handbook"
+        ],
+        "expected_citation_source_ids": [
+          "acme/security-handbook"
+        ]
+      },
+      "mock_output": {
+        "task_success": true,
+        "schema_valid": true,
+        "retrieved_source_ids": [
+          "acme/security-handbook"
+        ],
+        "citation_source_ids": [
+          "acme/security-handbook"
+        ],
+        "latency_ms": 310,
+        "input_tokens": 95,
+        "output_tokens": 60,
+        "estimated_cost_usd": 0.0007
+      }
+    }
+  ]
+}

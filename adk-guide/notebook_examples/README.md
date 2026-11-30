@@ -14,5 +14,6 @@ Do not put API keys, customer data or private documents in committed notebooks. 
 ## Current notebooks
 
 - `07_grounded_rag.ipynb` — deterministic ingestion, SQLite FTS5 retrieval, tenant isolation, evidence qualification, source IDs, citation validation, untrusted-context boundaries and document deletion.
+- `08_agent_evaluation.ipynb` — versioned evaluation datasets, metrics, threshold comparisons, fabricated-citation failure and explicit live-evaluation opt-in.
 
 The notebook intentionally uses lexical FTS5 retrieval rather than an embedding/vector database. It is a low-cost, reproducible baseline for understanding the RAG data path before adding a semantic retriever.

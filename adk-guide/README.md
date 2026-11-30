@@ -72,6 +72,20 @@ See [Workflow Graph Patterns](docs/workflow-graphs.md) for graph validation, joi
 
 ---
 
+## Agent evaluation and regression harness
+
+The provider-neutral evaluation harness includes versioned datasets for tool choice, task completion, routing, retrieval and attribution; deterministic mock runs; metric definitions; machine-readable reports; and threshold-based baseline comparisons.
+
+```bash
+uv run python -m scripts.evaluate_agents mock
+uv run python -m scripts.evaluate_agents compare \
+  evaluation/baselines/adk_core_v1.json evaluation/results/latest_mock.json
+```
+
+Live evaluations are a separate explicit opt-in and require a model, budget, case limit, cost confirmation and a caller-supplied adapter. No provider adapter or live call is enabled by default. See [Evaluation Harness](evaluation/README.md) and the [evaluation notebook](notebook_examples/08_agent_evaluation.ipynb).
+
+---
+
 ## Grounded RAG reference pattern
 
 The local RAG examples use SQLite FTS5 for deterministic lexical retrieval, with tenant-scoped search, idempotent ingestion, stable source IDs, evidence qualification, citation membership checks and prompt-injection-aware context boundaries. No vector database or hosted service is required.

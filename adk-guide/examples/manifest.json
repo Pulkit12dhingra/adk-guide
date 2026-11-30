@@ -695,6 +695,34 @@
       "environment": [],
       "run": "uv run python -m scripts.evaluate_rag",
       "validation": "python_compile"
+    },
+    {
+      "id": "adk2-agent-evaluation-notebook",
+      "path": "notebook_examples/08_agent_evaluation.ipynb",
+      "language": "python",
+      "status": "optional",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev --extra notebooks",
+        "JupyterLab"
+      ],
+      "environment": [],
+      "run": "uv sync --locked --group dev --extra notebooks && uv run jupyter lab notebook_examples/08_agent_evaluation.ipynb",
+      "validation": "deferred"
+    },
+    {
+      "id": "adk2-agent-evaluation-harness",
+      "path": "scripts/evaluate_agents.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Versioned dataset under evaluation/datasets/"
+      ],
+      "environment": [],
+      "run": "uv run python -m scripts.evaluate_agents mock",
+      "validation": "python_compile"
     }
   ]
 }

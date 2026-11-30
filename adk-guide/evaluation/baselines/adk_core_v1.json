@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "dataset_id": "adk-core-regression",
+  "dataset_version": "1.0.0",
+  "case_count": 5,
+  "passed": true,
+  "metrics": {
+    "task_success_rate": 1.0,
+    "tool_correctness": 1.0,
+    "routing_accuracy": 1.0,
+    "schema_validity_rate": 1.0,
+    "recall_at_k": 1.0,
+    "mean_reciprocal_rank": 1.0,
+    "source_coverage": 1.0,
+    "citation_precision": 1.0,
+    "mean_latency_ms": 167.0,
+    "p95_latency_ms": 310.0,
+    "input_tokens": 272,
+    "output_tokens": 153,
+    "total_tokens": 425,
+    "estimated_cost_usd": 0.0016,
+    "overall_case_pass_rate": 1.0
+  },
+  "missing_metrics": [],
+  "violations": [],
+  "cases": [
+    {
+      "case_id": "tool-choice-search-docs",
+      "category": "tool_choice",
+      "passed": true,
+      "metrics": {
+        "task_success": true,
+        "tool_correct": true,
+        "schema_valid": true
+      },
+      "fabricated_citation_ids": []
+    },
+    {
+      "case_id": "task-completion-summary",
+      "category": "task_completion",
+      "passed": true,
+      "metrics": {
+        "task_success": true,
+        "schema_valid": true
+      },
+      "fabricated_citation_ids": []
+    },
+    {
+      "case_id": "routing-human-review",
+      "category": "routing",
+      "passed": true,
+      "metrics": {
+        "task_success": true,
+        "route_correct": true
+      },
+      "fabricated_citation_ids": []
+    },
+    {
+      "case_id": "retrieval-security-policy",
+      "category": "retrieval",
+      "passed": true,
+      "metrics": {
+        "task_success": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "fabricated_citation_ids": []
+    },
+    {
+      "case_id": "attribution-grounded-answer",
+      "category": "attribution",
+      "passed": true,
+      "metrics": {
+        "task_success": true,
+        "schema_valid": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "source_coverage": 1.0,
+        "citation_precision": 1.0
+      },
+      "fabricated_citation_ids": []
+    }
+  ],
+  "mode": "mock"
+}

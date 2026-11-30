@@ -1,0 +1,29 @@
+{
+  "minimums": {
+    "task_success_rate": 0.95,
+    "tool_correctness": 1.0,
+    "routing_accuracy": 1.0,
+    "schema_validity_rate": 1.0,
+    "recall_at_k": 0.5,
+    "source_coverage": 1.0,
+    "citation_precision": 1.0,
+    "mean_reciprocal_rank": 0.5,
+    "overall_case_pass_rate": 0.95
+  },
+  "maximums": {
+    "mean_latency_ms": 1000,
+    "estimated_cost_usd": 0.01,
+    "p95_latency_ms": 2000
+  },
+  "max_regression": {
+    "task_success_rate": 0.05,
+    "tool_correctness": 0.0,
+    "routing_accuracy": 0.0,
+    "schema_validity_rate": 0.0,
+    "recall_at_k": 0.1,
+    "source_coverage": 0.05,
+    "citation_precision": 0.0,
+    "mean_reciprocal_rank": 0.1,
+    "overall_case_pass_rate": 0.05
+  }
+}
