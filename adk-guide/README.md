@@ -34,7 +34,7 @@ export GOOGLE_API_KEY="your-gemini-api-key"
 
 The Blog 04 Interactions API examples now use the supported `google-genai` client (`client.aio.interactions`). The old `google-generativeai` client and private `interactions-api-transport` dependency have been removed. See [the Interactions API guide](docs/interactions-api.md) and [example-by-example status](docs/example-compatibility.md).
 
-Go and TypeScript examples now have independent, locked SDK baselines and credential-free build/test workflows. Java compatibility remains under ADK-15; see the compatibility matrix.
+Go, TypeScript and Java examples now have independent, pinned SDK baselines and credential-free build/test workflows. See the compatibility matrix for language-specific requirements.
 
 ---
 
@@ -209,7 +209,7 @@ Install `uv sync --locked --group dev --extra db` before running the persistent-
 - Parallel research agents
 - Deploy to Vertex AI Agent Engine
 - Session state for inter-agent communication
-- Java ADK basic agent
+- Java ADK 1.15.0 basic agent with Maven Wrapper and offline tests
 
 ### Blog 3 — ADK for Go (November 2025)
 - Basic Go agent (ADK Go v2)
