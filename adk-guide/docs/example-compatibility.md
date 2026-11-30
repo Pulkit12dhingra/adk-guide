@@ -112,3 +112,12 @@ This inventory separates syntax/import validation from behavioural validation. A
 | `examples/security/secure_agent.py` | Current optional model-backed agent | One read-only tool; trusted session-to-tenant mapping; model cannot choose tenant or register tools. | Add identity-provider and approval-UI adapters in a deployment reference project. |
 | `examples/security/fixtures/red_team_cases.json` | Current synthetic corpus | Direct/indirect injection, tool escalation, cross-tenant, approval bypass, resource and secret leakage cases. | Expand with reviewed domain-specific adversarial cases. |
 | `notebook_examples/09_security_guardrails.ipynb` | Current optional notebook | Offline examples of allow-list, redaction, approval and loop guards. | Keep aligned with the Python guardrail API. |
+
+### Observability and tracing
+
+| Component | Current classification | Evidence / limitation | Planned action |
+|---|---|---|---|
+| `examples/observability/plugin.py` | Current and offline-tested | ADK `BasePlugin` captures metadata-only run/model/tool events, latency, attempts/failures/retries, provider token usage and cost only with explicit rates. | Add service-specific exporter integration only when required by a deployment. |
+| `examples/observability/tracing.py` | Current and offline-tested | Uses ADK's SQLite span exporter with parent/child trace correlation and a failure-contained wrapper. | Use a managed exporter in production if operational needs justify it. |
+| `examples/observability/agent.py` | Current optional model-backed example | ADK `Runner` uses `TelemetryConfig(NO_CONTENT)` and local SQLite/JSONL output. No live model call is part of CI. | Validate provider-specific token and cost reporting in the consuming environment. |
+| `notebook_examples/10_observability.ipynb` | Current optional notebook | Offline simulated usage, local parent/child spans, privacy and exporter failure checks. | Keep notebook and callback schema aligned. |

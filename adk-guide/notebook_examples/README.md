@@ -20,3 +20,5 @@ Do not put API keys, customer data or private documents in committed notebooks. 
 - `11_resilience.ipynb` — bounded retry/backoff, payload-bound idempotency, checkpoint/resume, bounded concurrency, cancellation and graceful shutdown.
 
 The notebook intentionally uses lexical FTS5 retrieval rather than an embedding/vector database. It is a low-cost, reproducible baseline for understanding the RAG data path before adding a semantic retriever.
+
+- `10_observability.ipynb` — metadata-only ADK plugin events, explicit model pricing, local SQLite parent/child spans and exporter-failure handling.
