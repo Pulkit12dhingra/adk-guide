@@ -9,6 +9,7 @@ on:
       - '.github/workflows/adk-go.yml'
   push:
     branches: [master]
+    tags: ["v*"]
     paths:
       - 'adk-guide/blog_03_adk_for_go/**'
       - 'adk-guide/docs/compatibility-matrix.md'

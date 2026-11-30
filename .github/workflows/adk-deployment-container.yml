@@ -11,6 +11,7 @@ on:
       - ".github/workflows/adk-deployment-container.yml"
   push:
     branches: [master]
+    tags: ["v*"]
     paths:
       - "adk-guide/deployment/**"
       - "adk-guide/.dockerignore"
