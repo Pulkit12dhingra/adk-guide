@@ -272,3 +272,19 @@ def test_retrieval_benchmark_rejects_invalid_inputs(rag_store: SQLiteFTSRetrieve
         )
     with pytest.raises(ValueError, match="at least one"):
         evaluate_retrieval(rag_store, [])
+
+
+def test_source_timestamp_refresh_preserves_chunk_identity(tmp_path: Path) -> None:
+    document = load_fixture_documents()[0]
+    with SQLiteFTSRetriever(tmp_path / "rag.sqlite") as store:
+        first_ids = store.ingest(document)
+        refreshed = replace(document, updated_at="2026-11-29T12:00:00+00:00")
+        second_ids = store.ingest(refreshed)
+        assert first_ids == second_ids
+        results = store.search(
+            "production deployment security review",
+            tenant_id=document.tenant_id,
+            updated_after="2026-11-29T12:00:00+00:00",
+        )
+        assert results
+        assert results[0].updated_at == "2026-11-29T12:00:00+00:00"
