@@ -16,6 +16,7 @@ import threading
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from types import MappingProxyType
 from typing import Any, Callable, Mapping
 
 _SECRET_PATTERNS = (
@@ -176,10 +177,19 @@ class ToolSpec:
     requires_approval: bool = False
 
     def __post_init__(self) -> None:
-        if not _TOOL_NAME_RE.fullmatch(self.name):
+        if not isinstance(self.name, str) or not _TOOL_NAME_RE.fullmatch(self.name):
             raise ValueError("tool name must be a lowercase identifier")
         if not callable(self.handler):
             raise ValueError("tool handler must be callable")
+        if not isinstance(self.allowed_roles, frozenset):
+            raise ValueError("allowed_roles must be an immutable frozenset")
+        if not isinstance(self.required_args, frozenset) or not isinstance(
+            self.allowed_args, frozenset
+        ):
+            raise ValueError("required_args and allowed_args must be immutable frozensets")
+        if not isinstance(self.argument_types, Mapping):
+            raise ValueError("argument_types must be a mapping")
+        object.__setattr__(self, "argument_types", MappingProxyType(dict(self.argument_types)))
         if not self.allowed_roles or not all(
             isinstance(role, str) and role for role in self.allowed_roles
         ):
@@ -276,7 +286,9 @@ class ApprovalRequest:
     approval_id: str
     actor_id: str
     tenant_id: str
+    role: str
     session_id: str
+    turn_id: str
     tool_name: str
     argument_digest: str
     expires_at: datetime
@@ -309,7 +321,9 @@ class ApprovalManager:
             approval_id=uuid.uuid4().hex,
             actor_id=context.actor_id,
             tenant_id=context.tenant_id,
+            role=context.role,
             session_id=context.session_id,
+            turn_id=context.turn_id,
             tool_name=tool_name,
             argument_digest=_digest_arguments(arguments),
             expires_at=datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds),
@@ -338,7 +352,7 @@ class ApprovalManager:
             request: ApprovalRequest = entry["request"]
             if not self._matches(request, context):
                 raise ApprovalRequiredError(
-                    "approval request does not match this actor, tenant and session"
+                    "approval request does not match this actor, tenant, role, session and turn"
                 )
             if request.expires_at <= datetime.now(timezone.utc):
                 del self._requests[approval_id]
@@ -359,7 +373,7 @@ class ApprovalManager:
             request: ApprovalRequest = entry["request"]
             if not self._matches(request, context):
                 raise ApprovalRequiredError(
-                    "approval request does not match this actor, tenant and session"
+                    "approval request does not match this actor, tenant, role, session and turn"
                 )
             if request.expires_at <= datetime.now(timezone.utc):
                 del self._requests[approval_id]
@@ -391,9 +405,6 @@ class ApprovalManager:
             if entry["status"] == "denied":
                 del self._requests[approval_id]
                 raise ApprovalRequiredError("human approval was denied")
-            if entry["status"] == "denied":
-                del self._requests[approval_id]
-                raise ApprovalRequiredError("human approval was denied")
             if entry["status"] != "approved":
                 raise ApprovalRequiredError("human approval has not been granted")
             approved_by = entry["approved_by"]
@@ -405,7 +416,9 @@ class ApprovalManager:
         return (
             request.actor_id == context.actor_id
             and request.tenant_id == context.tenant_id
+            and request.role == context.role
             and request.session_id == context.session_id
+            and request.turn_id == context.turn_id
         )
 
 

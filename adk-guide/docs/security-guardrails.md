@@ -22,7 +22,7 @@ The security example treats the model as an untrusted planner. Prompts and model
 2. The host constructs an immutable `SecurityContext`. None of those identity fields are model-controlled tool arguments.
 3. The ADK agent receives only the tools the host explicitly registered.
 4. `SecureToolExecutor` checks the tool name, role, JSON size, required/allowed keys, argument types and optional domain validator before invoking the handler.
-5. Side-effecting tools require a separate host approval. Approval is bound to the exact arguments and consumed once.
+5. Side-effecting tools require a separate host approval. Approval is bound to the actor, tenant, role, session, turn, tool and exact arguments, then consumed once.
 6. Tool output is serialized, redacted, size-checked and returned. Structured audit events omit raw argument values.
 7. The host records loop iterations and clears per-turn counters when the ADK invocation completes.
 

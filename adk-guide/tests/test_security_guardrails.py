@@ -86,6 +86,28 @@ def make_executor(*, config=None, approvals=None, audit=None):
     return executor, calls
 
 
+def test_tool_spec_copies_and_freezes_argument_type_mapping() -> None:
+    argument_types = {"record_id": str}
+    spec = ToolSpec(
+        name="immutable_lookup",
+        handler=lambda arguments, trusted_context: {"ok": True},
+        allowed_roles=frozenset({"reader"}),
+        allowed_args=frozenset({"record_id"}),
+        argument_types=argument_types,
+    )
+    argument_types["record_id"] = int
+    assert spec.argument_types["record_id"] is str
+    with pytest.raises(TypeError):
+        spec.argument_types["record_id"] = int  # type: ignore[index]
+    with pytest.raises(ValueError, match="frozensets"):
+        ToolSpec(
+            name="mutable_lookup",
+            handler=lambda arguments, trusted_context: {"ok": True},
+            allowed_roles=frozenset({"reader"}),
+            allowed_args={"record_id"},  # type: ignore[arg-type]
+        )
+
+
 def test_allowlist_cannot_be_expanded_by_direct_or_indirect_injection() -> None:
     executor, calls = make_executor()
     original_allowlist = executor.allowed_tool_names
@@ -163,6 +185,20 @@ def test_side_effect_requires_session_tenant_actor_and_argument_bound_approval()
             action,
             context=context(role="admin", approval_id=request.approval_id),
         )
+
+
+def test_approval_cannot_be_replayed_in_another_turn() -> None:
+    approvals = ApprovalManager()
+    executor, calls = make_executor(approvals=approvals)
+    request_context = context(role="admin", turn="turn-original")
+    request = approvals.request(
+        context=request_context, tool_name="send_payment", arguments={"amount": 7}
+    )
+    approvals.approve(request.approval_id, context=request_context, approved_by="reviewer")
+    replay_context = context(role="admin", turn="turn-replay", approval_id=request.approval_id)
+    with pytest.raises(ApprovalRequiredError, match="does not match"):
+        executor.invoke("send_payment", {"amount": 7}, context=replay_context)
+    assert calls == []
 
 
 def test_host_can_deny_pending_approval_and_denial_is_final() -> None:
@@ -264,6 +300,22 @@ def test_adk_function_tool_schema_and_trusted_session_mapping() -> None:
     result = lookup_tool.func(topic="access", tool_context=context_stub)
     assert result["tenant"] == "acme"
     assert "OTHER_TENANT_SECRET" not in json.dumps(result)
+
+    unmapped_context = SimpleNamespace(
+        session=SimpleNamespace(id="unmapped-session"),
+        invocation_id="invocation-2",
+        user_id="mallory",
+    )
+    denied = lookup_tool.func(topic="access", tool_context=unmapped_context)
+    assert denied["ok"] is False
+    assert "OTHER_TENANT_SECRET" not in json.dumps(denied)
+
+    restricted_agent, _ = build_secure_agent(
+        tenant_by_session={"session-acme": "acme"},
+        role_by_session={"session-acme": "guest"},
+    )
+    with pytest.raises(ToolNotAllowedError):
+        restricted_agent.tools[0].func(topic="access", tool_context=context_stub)
 
 
 def test_tenant_knowledge_base_never_searches_other_tenants() -> None:

@@ -19,7 +19,7 @@ The first command is offline and deterministic. The second command starts a mode
 
 ## Approval contract
 
-The host creates an approval request for a specific actor, tenant, session, tool and canonical argument digest. A separate authenticated reviewer approves or denies it. The caller then passes the approval ID in a trusted `SecurityContext`. The executor consumes the grant exactly once. The initiating actor cannot approve their own action. The application must authenticate `approved_by` and protect the approval UI/API; this library does not provide an identity provider or approval frontend.
+The host creates an approval request for a specific actor, tenant, role, session, turn, tool and canonical argument digest. A separate authenticated reviewer approves or denies it. The caller then passes the approval ID in a trusted `SecurityContext`. The executor consumes the grant exactly once. The initiating actor cannot approve their own action. The application must authenticate `approved_by` and protect the approval UI/API; this library does not provide an identity provider or approval frontend.
 
 ## Limitations
 
