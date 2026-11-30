@@ -434,14 +434,18 @@
     },
     {
       "id": "java-hello-time-agent",
-      "path": "blog_02_python_v1_java_google_io/HelloTimeAgent.java",
+      "path": "blog_02_python_v1_java_google_io/src/main/java/com/example/adk/HelloTimeAgent.java",
       "language": "java",
-      "status": "blocked",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Blocked: no Maven/Gradle descriptor; verify Java ADK coordinates and JDK in ADK-15"
+        "Java 17 or later",
+        "Maven Wrapper (./mvnw)",
+        "com.google.adk:google-adk:1.15.0"
       ],
-      "environment": [],
-      "run": null,
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "cd blog_02_python_v1_java_google_io && ./mvnw -B exec:java",
       "validation": "deferred"
     },
     {

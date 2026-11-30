@@ -1,0 +1,46 @@
+name: ADK Java examples
+
+on:
+  pull_request:
+    paths:
+      - 'adk-guide/blog_02_python_v1_java_google_io/**'
+      - 'adk-guide/docs/compatibility-matrix.md'
+      - 'adk-guide/docs/example-compatibility.md'
+      - 'adk-guide/examples/manifest.json'
+      - '.github/workflows/adk-java.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'adk-guide/blog_02_python_v1_java_google_io/**'
+      - 'adk-guide/docs/compatibility-matrix.md'
+      - 'adk-guide/docs/example-compatibility.md'
+      - 'adk-guide/examples/manifest.json'
+      - '.github/workflows/adk-java.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: adk-java-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: adk-guide/blog_02_python_v1_java_google_io
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: adk-guide/blog_02_python_v1_java_google_io/pom.xml
+
+      - name: Verify with Maven Wrapper
+        run: ./mvnw -B -ntp clean verify
