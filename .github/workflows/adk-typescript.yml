@@ -9,6 +9,7 @@ on:
       - '.github/workflows/adk-typescript.yml'
   push:
     branches: [master]
+    tags: ["v*"]
     paths:
       - 'adk-guide/blog_05_adk_for_typescript/**'
       - 'adk-guide/docs/compatibility-matrix.md'
