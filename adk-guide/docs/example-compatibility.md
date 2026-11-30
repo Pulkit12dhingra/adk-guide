@@ -93,3 +93,22 @@ This inventory separates syntax/import validation from behavioural validation. A
 - All maintained Python sample folders passed `python -m compileall` under the selected Python 3.12.7 environment.
 - Core ADK imports passed against ADK 2.15.1; MCP imports passed with the MCP extra; A2A imports passed with the A2A extra; Agent Platform imports passed with the Agent Platform extra.
 - This does not establish that all agent executions, remote deployments, Interactions API calls or cross-language builds work. Those require the task-specific tests listed above.
+
+
+### Deployment and scaling
+
+| Component | Current classification | Evidence / limitation | Planned action |
+|---|---|---|---|
+| `deployment/app.py` | Current offline-tested API wrapper | ADK FastAPI factory, liveness/readiness, startup configuration checks, shared bearer middleware and declared request-size cap. | Replace sample shared-token auth with an identity-aware gateway and per-user authorization for production. |
+| `deployment/Dockerfile` | Container reference; CI-built | Multi-stage locked install, non-root UID, read-only runtime, bounded `/tmp`, writable `/data`, health check. | Pin base image digests and add image signing/scanning in a production release pipeline. |
+| `.github/workflows/adk-deployment-container.yml` | Container smoke-tested in CI | Builds image and runs it read-only with fake credentials, health probes and API auth check. | Add deployment-specific integration tests only when a cloud target is selected. |
+| `deployment/agents/health_demo/agent.py` | Current synthetic agent | No model call during container smoke tests. | Replace fixture with the consuming application's agent and tools. |
+
+### Security guardrail examples
+
+| Example | Current classification | Evidence / limitation | Planned action |
+|---|---|---|---|
+| `examples/security/guardrails.py` | Current deterministic controls | Host-side allow-list, role checks, argument validation, resource limits, approval, audit and redaction. | Add deployment-specific policy adapters where needed. |
+| `examples/security/secure_agent.py` | Current optional model-backed agent | One read-only tool; trusted session-to-tenant mapping; model cannot choose tenant or register tools. | Add identity-provider and approval-UI adapters in a deployment reference project. |
+| `examples/security/fixtures/red_team_cases.json` | Current synthetic corpus | Direct/indirect injection, tool escalation, cross-tenant, approval bypass, resource and secret leakage cases. | Expand with reviewed domain-specific adversarial cases. |
+| `notebook_examples/09_security_guardrails.ipynb` | Current optional notebook | Offline examples of allow-list, redaction, approval and loop guards. | Keep aligned with the Python guardrail API. |

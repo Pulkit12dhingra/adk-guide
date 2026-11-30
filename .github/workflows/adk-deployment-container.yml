@@ -1,0 +1,77 @@
+name: ADK deployment container
+
+on:
+  pull_request:
+    paths:
+      - "adk-guide/deployment/**"
+      - "adk-guide/.dockerignore"
+      - "adk-guide/pyproject.toml"
+      - "adk-guide/uv.lock"
+      - "adk-guide/tests/test_deployment.py"
+      - ".github/workflows/adk-deployment-container.yml"
+  push:
+    branches: [master]
+    paths:
+      - "adk-guide/deployment/**"
+      - "adk-guide/.dockerignore"
+      - "adk-guide/pyproject.toml"
+      - "adk-guide/uv.lock"
+      - "adk-guide/tests/test_deployment.py"
+      - ".github/workflows/adk-deployment-container.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  container-smoke:
+    name: Build and smoke-test hardened container
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: adk-guide
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build container image
+        run: docker build --pull -f deployment/Dockerfile -t adk-guide-deployment:ci .
+
+      - name: Start container with read-only root filesystem
+        run: |
+          mkdir -p "$RUNNER_TEMP/adk-deployment-data"
+          sudo chown 10001:10001 "$RUNNER_TEMP/adk-deployment-data"
+          docker run -d --name adk-deployment-smoke \
+            --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --mount "type=bind,src=$RUNNER_TEMP/adk-deployment-data,dst=/data" \
+            --publish 8080:8080 \
+            --memory 1g --cpus 1.0 --pids-limit 128 \
+            --cap-drop ALL --security-opt no-new-privileges \
+            --env GOOGLE_API_KEY=ci-placeholder-not-a-real-key \
+            --env ADK_API_BEARER_TOKEN=ci-placeholder-token \
+            --env GOOGLE_GENAI_USE_VERTEXAI=false \
+            adk-guide-deployment:ci
+
+      - name: Verify liveness, readiness and API authentication
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8080/health/ready >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail http://127.0.0.1:8080/health/live
+          curl --fail http://127.0.0.1:8080/health/ready
+          unauthenticated=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/openapi.json)
+          test "$unauthenticated" = "401"
+          curl --fail --header 'Authorization: Bearer ci-placeholder-token' http://127.0.0.1:8080/openapi.json >/dev/null
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs adk-deployment-smoke || true
+
+      - name: Stop and remove container
+        if: always()
+        run: |
+          docker stop adk-deployment-smoke || true
+          docker rm adk-deployment-smoke || true

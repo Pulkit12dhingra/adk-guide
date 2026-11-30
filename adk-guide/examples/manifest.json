@@ -770,6 +770,36 @@
       "validation": "deferred"
     },
     {
+      "id": "adk2-containerized-api-server",
+      "path": "deployment/app.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev --extra db --extra gcs",
+        "Google Gen AI credentials only for model-backed requests"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "GOOGLE_CLOUD_PROJECT",
+        "GOOGLE_CLOUD_LOCATION",
+        "ADK_API_BEARER_TOKEN",
+        "ADK_AGENTS_DIR",
+        "ADK_SESSION_SERVICE_URI",
+        "ADK_ARTIFACT_SERVICE_URI",
+        "ADK_MODEL",
+        "ADK_BIND_HOST",
+        "ADK_ALLOWED_ORIGINS",
+        "ADK_REQUIRE_PERSISTENT_SESSIONS",
+        "ADK_MAX_REQUEST_BYTES",
+        "PORT",
+        "ADK_REQUIRE_PERSISTENT_ARTIFACTS"
+      ],
+      "run": "uv run uvicorn deployment.app:app --host 127.0.0.1 --port 8080",
+      "validation": "python_compile"
+    },
+    {
       "id": "adk2-resilience-long-running-job",
       "path": "examples/resilience/long_running_job.py",
       "language": "python",
