@@ -79,10 +79,14 @@
       "language": "python",
       "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Python >=3.11; install the locked environment with uv sync"
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials"
       ],
       "environment": [
-        "GOOGLE_API_KEY"
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL"
       ],
       "run": "uv run python blog_02_python_v1_java_google_io/01_sequential_agent_pipeline.py",
       "validation": "python_compile"
@@ -93,10 +97,14 @@
       "language": "python",
       "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Python >=3.11; install the locked environment with uv sync"
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials"
       ],
       "environment": [
-        "GOOGLE_API_KEY"
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL"
       ],
       "run": "uv run python blog_02_python_v1_java_google_io/02_parallel_agent_research.py",
       "validation": "python_compile"
@@ -107,10 +115,14 @@
       "language": "python",
       "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Python >=3.11; install the locked environment with uv sync"
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials"
       ],
       "environment": [
-        "GOOGLE_API_KEY"
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL"
       ],
       "run": "uv run python blog_02_python_v1_java_google_io/04_agent_with_session_state.py",
       "validation": "python_compile"
@@ -208,28 +220,26 @@
       "id": "blog06-loop-agent",
       "path": "blog_06_python_2_alpha_graph_workflows/01_loop_agent.py",
       "language": "python",
-      "status": "needs-migration",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Python >=3.11; install the locked environment with uv sync"
+        "Python >=3.11",
+        "uv sync --locked --group dev"
       ],
-      "environment": [
-        "GOOGLE_API_KEY"
-      ],
-      "run": "uv run python blog_06_python_2_alpha_graph_workflows/01_loop_agent.py",
+      "environment": [],
+      "run": "PYTHONPATH=. uv run python blog_06_python_2_alpha_graph_workflows/01_loop_agent.py",
       "validation": "python_compile"
     },
     {
       "id": "blog06-conditional-routing",
       "path": "blog_06_python_2_alpha_graph_workflows/02_conditional_routing.py",
       "language": "python",
-      "status": "needs-migration",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Python >=3.11; install the locked environment with uv sync"
+        "Python >=3.11",
+        "uv sync --locked --group dev"
       ],
-      "environment": [
-        "GOOGLE_API_KEY"
-      ],
-      "run": "uv run python blog_06_python_2_alpha_graph_workflows/02_conditional_routing.py",
+      "environment": [],
+      "run": "PYTHONPATH=. uv run python blog_06_python_2_alpha_graph_workflows/02_conditional_routing.py",
       "validation": "python_compile"
     },
     {
@@ -238,10 +248,15 @@
       "language": "python",
       "status": "needs-migration",
       "prerequisites": [
-        "Python >=3.11; install the locked environment with uv sync"
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials",
+        "A host client that handles and resolves ADK tool-confirmation requests; full resume integration is tracked in ADK-10"
       ],
       "environment": [
-        "GOOGLE_API_KEY"
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL"
       ],
       "run": "uv run python blog_06_python_2_alpha_graph_workflows/03_human_in_the_loop.py",
       "validation": "python_compile"
@@ -250,28 +265,26 @@
       "id": "blog06-graph-workflow",
       "path": "blog_06_python_2_alpha_graph_workflows/04_graph_workflow.py",
       "language": "python",
-      "status": "needs-migration",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Python >=3.11; install the locked environment with uv sync"
+        "Python >=3.11",
+        "uv sync --locked --group dev"
       ],
-      "environment": [
-        "GOOGLE_API_KEY"
-      ],
-      "run": "uv run python blog_06_python_2_alpha_graph_workflows/04_graph_workflow.py",
+      "environment": [],
+      "run": "PYTHONPATH=. uv run python blog_06_python_2_alpha_graph_workflows/04_graph_workflow.py",
       "validation": "python_compile"
     },
     {
       "id": "blog06-custom-orchestrator",
       "path": "blog_06_python_2_alpha_graph_workflows/05_custom_orchestrator.py",
       "language": "python",
-      "status": "needs-migration",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Python >=3.11; install the locked environment with uv sync"
+        "Python >=3.11",
+        "uv sync --locked --group dev"
       ],
-      "environment": [
-        "GOOGLE_API_KEY"
-      ],
-      "run": "uv run python blog_06_python_2_alpha_graph_workflows/05_custom_orchestrator.py",
+      "environment": [],
+      "run": "PYTHONPATH=. uv run python blog_06_python_2_alpha_graph_workflows/05_custom_orchestrator.py",
       "validation": "python_compile"
     },
     {
@@ -458,6 +471,19 @@
         "ADK_MODEL"
       ],
       "run": "uv run python examples/structured_output/structured_output_agent.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-workflow-graph-patterns",
+      "path": "examples/workflows/workflow_patterns.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev"
+      ],
+      "environment": [],
+      "run": "uv run python examples/workflows/workflow_patterns.py",
       "validation": "python_compile"
     }
   ]

@@ -43,7 +43,7 @@ The official migration guide identifies several changes that are directly releva
 2. **Custom execution:** `BaseAgent` is now a workflow node. Custom overrides of 1.x execution methods such as `_run_async_impl()` are no longer the correct workflow execution mechanism and may be bypassed. The custom orchestrator sample must be redesigned using supported workflow nodes/callbacks.
 3. **Event emission:** Directly appending to session event lists or manually calling internal enqueue methods bypasses workflow-runtime control. Custom nodes should yield events through supported APIs.
 4. **Retries and HITL:** Broad `except Exception` blocks can hide failures from framework retry handling. Catching `BaseException` can swallow workflow interruption signals used for human input.
-5. **Workflow semantics:** The existing `SequentialAgent` and `ParallelAgent` examples must be compared with the current Workflow Runtime. Do not describe a sequential/parallel composition as an arbitrary DAG unless the code actually builds a graph with dependencies and routes.
+5. **Workflow semantics:** Python `SequentialAgent`, `ParallelAgent` and `LoopAgent` template agents are deprecated in favour of `Workflow` graphs. New Python examples use `Workflow`, `START`, `JoinNode` and conditional routes. Do not describe a sequential/parallel composition as an arbitrary DAG unless the code actually builds a graph with dependencies and routes.
 
 The existing Python examples primarily use familiar agent, runner and session imports. Import success alone does not prove semantic compatibility; each example needs behavioural tests as it is migrated.
 

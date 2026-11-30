@@ -53,6 +53,25 @@ See [Core Agent Patterns](docs/core-agent-patterns.md) for design details and ru
 
 ---
 
+## Current ADK 2.x workflow examples
+
+| Pattern | Example | Notes |
+|---|---|---|
+| Sequential graph | `examples/workflows/workflow_patterns.py` | Typed Python nodes with explicit output hand-off |
+| Parallel fan-out/fan-in | `examples/workflows/workflow_patterns.py` | Three concurrent branches and `JoinNode` |
+| Conditional routing | `examples/workflows/workflow_patterns.py` | `Context.route`, explicit routes and fallback |
+| Bounded conditional loop | `examples/workflows/workflow_patterns.py` | A conditional cycle with a hard iteration limit |
+
+Run all graph patterns without credentials:
+
+```bash
+uv run python examples/workflows/workflow_patterns.py
+```
+
+See [Workflow Graph Patterns](docs/workflow-graphs.md) for graph validation, joins, routing and migration notes.
+
+---
+
 ## What Each Blog Covers
 
 ### Blog 1 — Initial Launch (April 2025)
@@ -89,11 +108,11 @@ See [Core Agent Patterns](docs/core-agent-patterns.md) for design details and ru
 - Streaming agent with dev UI
 
 ### Blog 6 — Python 2.0 Graph Workflows (March 2026 early preview)
-- Loop agent (iterative refinement)
+- Conditional Workflow loop (iterative refinement)
 - Conditional routing / triage
 - Human-in-the-loop with tool confirmation
-- Full DAG (directed acyclic graph) pipeline
-- Custom BaseAgent orchestrator
+- Workflow graph with parallel fan-out and explicit fan-in
+- Workflow-based conditional router
 
 ---
 
@@ -102,10 +121,11 @@ See [Core Agent Patterns](docs/core-agent-patterns.md) for design details and ru
 | Concept | Description |
 |---------|-------------|
 | `LlmAgent` | Core agent powered by a Gemini (or other) LLM |
-| `SequentialAgent` | Runs sub-agents one after another |
-| `ParallelAgent` | Runs sub-agents concurrently |
-| `LoopAgent` | Runs sub-agents in a loop until condition met |
-| `BaseAgent` | Base class for custom orchestrators |
+| `Workflow` | Graph-based orchestration with sequential, parallel and conditional edges |
+| `START` | Entry sentinel for a workflow graph |
+| `JoinNode` | Waits for parallel branches and aggregates their outputs |
+| `Context.route` | Selects a conditional outgoing workflow edge |
+| `BaseAgent` | Base class for custom agent lifecycle/execution primitives |
 | `FunctionTool` | Wraps any function as an agent tool |
 | `MCPToolset` | Connects to MCP servers for external tools |
 | `Runner` | Executes agents and manages the event loop |
