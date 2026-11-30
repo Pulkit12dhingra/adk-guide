@@ -725,6 +725,51 @@
       "validation": "python_compile"
     },
     {
+      "id": "adk2-security-guardrails",
+      "path": "examples/security/guardrails.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev"
+      ],
+      "environment": [],
+      "run": "uv run --no-sync python -m pytest tests/test_security_guardrails.py -q",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-security-agent",
+      "path": "examples/security/secure_agent.py",
+      "language": "python",
+      "status": "optional",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL"
+      ],
+      "run": "uv run python -m examples.security.secure_agent",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-security-notebook",
+      "path": "notebook_examples/09_security_guardrails.ipynb",
+      "language": "python",
+      "status": "optional",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev --extra notebooks",
+        "JupyterLab"
+      ],
+      "environment": [],
+      "run": "uv sync --locked --group dev --extra notebooks && uv run jupyter lab notebook_examples/09_security_guardrails.ipynb",
+      "validation": "deferred"
+    },
+    {
       "id": "adk2-resilience-long-running-job",
       "path": "examples/resilience/long_running_job.py",
       "language": "python",

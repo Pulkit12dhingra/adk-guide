@@ -86,6 +86,23 @@ Live evaluations are a separate explicit opt-in and require a model, budget, cas
 
 ---
 
+## Security guardrails and red-team examples
+
+The security module demonstrates host-enforced tool allow-lists, role and tenant boundaries, strict argument validation, one-time human approvals for side effects, bounded inputs/tool calls/outputs, pseudonymous audit events and best-effort secret redaction. The ADK example exposes one read-only tool and derives tenant identity from trusted session mapping rather than model arguments.
+
+- Example: `examples/security/secure_agent.py`
+- Threat model and limitations: [Security Guardrails](docs/security-guardrails.md)
+- Red-team fixtures: `examples/security/fixtures/red_team_cases.json`
+- Notebook: `notebook_examples/09_security_guardrails.ipynb`
+
+Run the deterministic offline security tests:
+
+```bash
+uv run --no-sync python -m pytest tests/test_security_guardrails.py -q
+```
+
+The model-backed runner requires credentials. These controls are defense in depth, not a guarantee of prompt-injection immunity or a process sandbox.
+
 ## Resilience, retries and long-running workflows
 
 The resilience examples cover bounded exponential backoff with jitter, transient/permanent error classification, idempotency and deduplication, application-level checkpoint/resume, bounded concurrency/backpressure, ADK Runner deadlines, cooperative cancellation and graceful shutdown/flush.
