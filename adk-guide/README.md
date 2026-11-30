@@ -100,3 +100,21 @@ Go, TypeScript and Java examples have independent SDK/toolchain requirements. Th
 ---
 
 **Dependency note:** LiteLLM is not a direct dependency of the core examples. Optional integrations may bring it in transitively; use the committed lockfile and current upstream dependency constraints rather than manually installing an old version. See [the compatibility matrix](docs/compatibility-matrix.md) for the dependency policy and migration notes.
+
+## Development checks
+
+Install the development tools and run the same checks used by GitHub Actions:
+
+```bash
+uv sync --locked --group dev
+uv run --no-sync ruff check .
+uv run --no-sync ruff format --check .
+uv run --no-sync pytest -q
+
+# From the repository root, install the pre-commit hooks:
+uv run --project adk-guide --group dev pre-commit install --config .pre-commit-config.yaml
+```
+
+The default CI matrix covers Python 3.11–3.14 and does not use API keys or call live models. Optional integration extras are validated separately from the core job.
+
+For local credentials, copy `.env.example` to `.env` and fill only the values needed for the selected example. `.env` is ignored by Git.
