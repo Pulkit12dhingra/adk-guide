@@ -14,15 +14,15 @@ Prerequisites:
 """
 
 import asyncio
+
 import vertexai
-from vertexai.preview import reasoning_engines
 from google.adk.agents import Agent
 from google.adk.tools import google_search
-
+from vertexai.preview import reasoning_engines
 
 # ── 1. Initialise Vertex AI ───────────────────────────────────────────────────
-PROJECT_ID = "your-gcp-project-id"     # replace with your project
-LOCATION   = "us-central1"
+PROJECT_ID = "your-gcp-project-id"  # replace with your project
+LOCATION = "us-central1"
 
 vertexai.init(project=PROJECT_ID, location=LOCATION)
 
@@ -43,9 +43,6 @@ def create_root_agent():
 
 
 # ── 3. Wrap in AdkApp for deployment ─────────────────────────────────────────
-from google.adk.artifacts import InMemoryArtifactService
-from google.adk.sessions import InMemorySessionService
-from google.adk.memory import InMemoryMemoryService
 
 app = reasoning_engines.AdkApp(
     agent=create_root_agent(),
@@ -101,21 +98,15 @@ async def test_locally():
 
     session_service = InMemorySessionService()
     agent = create_root_agent()
-    session = await session_service.create_session(
-        app_name="test_app", user_id="user_01"
-    )
-    runner = Runner(
-        agent=agent, app_name="test_app", session_service=session_service
-    )
+    session = await session_service.create_session(app_name="test_app", user_id="user_01")
+    runner = Runner(agent=agent, app_name="test_app", session_service=session_service)
 
     query = "What are the main features of Vertex AI Agent Engine?"
     print(f"[LOCAL TEST] User: {query}")
     async for event in runner.run_async(
         user_id="user_01",
         session_id=session.id,
-        new_message=types.Content(
-            role="user", parts=[types.Part(text=query)]
-        ),
+        new_message=types.Content(role="user", parts=[types.Part(text=query)]),
     ):
         if event.is_final_response():
             print(f"[LOCAL TEST] Agent: {event.content.parts[0].text}")

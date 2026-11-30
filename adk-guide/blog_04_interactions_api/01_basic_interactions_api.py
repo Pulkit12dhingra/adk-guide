@@ -11,11 +11,11 @@ The Interactions API is a single unified endpoint that works with both:
 This example shows the simplest possible usage: a single-turn request.
 """
 
-import os
 import asyncio
+import os
+
 import google.generativeai as genai
 from google.generativeai.types import InteractionsApiConfig
-
 
 # ── Configure the client ──────────────────────────────────────────────────────
 genai.configure(api_key=os.environ["GOOGLE_API_KEY"])
@@ -54,7 +54,9 @@ def fibonacci(n):
         return n
     return fibonacci(n-1) + fibonacci(n-2)
 """
-    prompt = f"Analyse this Python function for performance issues and suggest improvements:\n{code}"
+    prompt = (
+        f"Analyse this Python function for performance issues and suggest improvements:\n{code}"
+    )
 
     print(f"Prompt: {prompt}\n")
     response_text, interaction_id = await basic_interaction(prompt)
@@ -99,7 +101,7 @@ async def structured_request():
 async def main():
     print("=== Interactions API — Basic Usage ===\n")
 
-    interaction_id = await analyse_code()
+    await analyse_code()
     print("\n" + "─" * 60 + "\n")
     await structured_request()
 

@@ -10,11 +10,11 @@ reduces perceived latency for the user.
 """
 
 import asyncio
+
 from google.adk.agents import Agent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
-
 
 # ── Define a streaming-ready agent ───────────────────────────────────────────
 streaming_agent = Agent(
@@ -37,9 +37,7 @@ async def stream_response(runner: Runner, session_id: str, message: str):
     async for event in runner.run_async(
         user_id="user_01",
         session_id=session_id,
-        new_message=types.Content(
-            role="user", parts=[types.Part(text=message)]
-        ),
+        new_message=types.Content(role="user", parts=[types.Part(text=message)]),
     ):
         # Partial text events arrive before is_final_response()
         if event.content and event.content.parts:
@@ -55,9 +53,7 @@ async def stream_response(runner: Runner, session_id: str, message: str):
 # ── Run with streaming ────────────────────────────────────────────────────────
 async def main():
     session_service = InMemorySessionService()
-    session = await session_service.create_session(
-        app_name="streaming_app", user_id="user_01"
-    )
+    session = await session_service.create_session(app_name="streaming_app", user_id="user_01")
     runner = Runner(
         agent=streaming_agent,
         app_name="streaming_app",
