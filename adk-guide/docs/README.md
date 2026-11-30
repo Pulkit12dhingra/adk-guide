@@ -6,6 +6,7 @@ This index is the starting point for the maintained Google ADK Guide. The reposi
 
 | Guide | Purpose |
 |---|---|
+| [Licensing and third-party materials](licensing.md) | MIT scope, upstream licenses, attribution and provenance guidance |
 | [Getting started](getting-started.md) | Install the Python environment and run a local, credential-free example |
 | [Example catalogue](../examples/README.md) | Browse every registered sample, its prerequisites, run command and validation status |
 | [Compatibility matrix](compatibility-matrix.md) | Supported SDK/runtime baselines, optional extras and upstream release references |
