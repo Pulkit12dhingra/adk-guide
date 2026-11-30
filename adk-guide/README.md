@@ -122,6 +122,18 @@ Checkpointing and idempotency are explicitly application-level examples. The inc
 
 ---
 
+## Containerized ADK API deployment
+
+The deployment reference wraps the ADK FastAPI server with liveness/readiness probes, bearer-token API protection, request-size checks, persistent session/artifact configuration and a non-root read-only container. It includes a Docker build and smoke-test workflow; no paid VM is required.
+
+- Container: `deployment/Dockerfile`
+- App and synthetic agent: `deployment/app.py`, `deployment/agents/`
+- Guide: [Deployment and Scaling](docs/deployment.md)
+
+The optional Cloud Run path is documented but not deployed by CI. Cloud services can incur costs; use min-zero/max-one bounds, durable shared stores, Secret Manager and budget alerts.
+
+---
+
 ## Grounded RAG reference pattern
 
 The local RAG examples use SQLite FTS5 for deterministic lexical retrieval, with tenant-scoped search, idempotent ingestion, stable source IDs, evidence qualification, citation membership checks and prompt-injection-aware context boundaries. No vector database or hosted service is required.

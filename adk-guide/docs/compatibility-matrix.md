@@ -13,6 +13,7 @@
 | A2A | `uv sync --extra a2a` | Uses the official ADK A2A extra plus `a2a-sdk>=1,<2` to select the current protocol SDK line. |
 | MCP | `uv sync --extra mcp` | Uses the official ADK MCP extra plus `mcp>=2,<3`; new server examples use the MCP 2.x `MCPServer` API. |
 | Database sessions | `uv sync --extra db` | SQLAlchemy-backed `DatabaseSessionService` is optional; local in-memory and SQLite memory examples do not need this extra. |
+| GCS artifacts | `uv sync --extra gcs` | Google Cloud Storage artifact backend is optional; local file/in-memory artifacts do not need this extra. |
 | Agent Platform | `uv sync --extra agent-platform` | Cloud/deployment dependencies remain optional and are not installed for local examples. |
 
 The repository is an example collection, not a distributable Python package. `tool.uv.package = false` prevents `uv sync` from trying to build a wheel for a project that has no Python package directory.
@@ -69,6 +70,7 @@ Reference: [Interactions API supported SDKs](https://docs.cloud.google.com/gemin
 - A2A examples install with `uv sync --extra a2a`.
 - MCP examples install with `uv sync --extra mcp`.
 - SQLAlchemy-backed persistent sessions install with `uv sync --extra db`; this is intentionally excluded from the default install.
+- Google Cloud Storage artifact storage installs with `uv sync --extra gcs`; this is intentionally excluded from the default install.
 - Agent Platform deployment examples install with `uv sync --extra agent-platform`.
 - Jupyter walkthroughs install with `uv sync --extra notebooks`; notebook execution is validated in a separate optional CI job and does not affect the core install.
 - The grounded RAG baseline uses Python stdlib SQLite FTS5; no vector database or embedding service is required.
