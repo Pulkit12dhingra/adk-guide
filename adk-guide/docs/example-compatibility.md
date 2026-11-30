@@ -29,6 +29,12 @@ This inventory separates syntax/import validation from behavioural validation. A
 | Blog 06 `04_graph_workflow.py` | Migrated to a real graph workflow | Uses three parallel function nodes, `JoinNode` and a final aggregation node. | Offline fan-out/fan-in execution tests in `tests/test_workflow_patterns.py`. |
 | Blog 06 `05_custom_orchestrator.py` | Migrated to graph-based routing | Replaces a custom `BaseAgent` execution override with a `Workflow` conditional router. | Offline route selection tests in `tests/test_workflow_patterns.py`. |
 
+| Current session/state examples | Status | Evidence / limitation | Planned action |
+|---|---|---|---|
+| `examples/sessions/state_scopes.py` | Current and offline-tested | Demonstrates session, `user:`, `app:` and `temp:` scopes using event state deltas. | Extend coverage for schemas and multi-user concurrency in ADK-05/08. |
+| `examples/sessions/persistent_sessions.py` | Current optional integration | Uses `DatabaseSessionService` with the official `db` extra and SQLite; tested across service recreation. | Production database lifecycle, migration and concurrency guidance in ADK-13. |
+| `examples/memory/sqlite_memory.py` | Current local memory example | Uses `SqliteMemoryService`; explicit ingestion and keyword/full-text retrieval. It does not provide semantic vector search or individual memory deletion. | Evaluate managed/vector memory options in ADK-07/13 and deletion-capable backends in ADK-10. |
+
 ## Other languages
 
 | Example group | Current classification | Evidence / issue | Planned action |

@@ -72,6 +72,18 @@ See [Workflow Graph Patterns](docs/workflow-graphs.md) for graph validation, joi
 
 ---
 
+## Current ADK 2.x sessions and memory examples
+
+| Pattern | Example | Notes |
+|---|---|---|
+| State scopes | `examples/sessions/state_scopes.py` | Session, user, app and temporary state |
+| Persistent sessions | `examples/sessions/persistent_sessions.py` | SQLite/SQLAlchemy; install `--extra db` |
+| Persistent memory | `examples/memory/sqlite_memory.py` | Explicit ingestion and keyword/full-text recall |
+
+Install `uv sync --locked --group dev --extra db` before running the persistent-session example. SQLite memory uses the core dependencies and is keyword/full-text based, not vector semantic search. See [Sessions and Memory](docs/sessions-and-memory.md) for state boundaries, persistence choices, retrieval limitations and privacy guidance.
+
+---
+
 ## What Each Blog Covers
 
 ### Blog 1 — Initial Launch (April 2025)
