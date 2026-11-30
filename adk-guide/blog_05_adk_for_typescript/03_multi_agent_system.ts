@@ -10,7 +10,7 @@
  *
  * Run:
  *   export GOOGLE_API_KEY="your-api-key"
- *   npx ts-node 03_multi_agent_system.ts
+ *   npx adk run 03_multi_agent_system.ts
  */
 
 import {
@@ -19,28 +19,27 @@ import {
   FunctionTool,
   InMemorySessionService,
   Runner,
-  type Content,
+  isFinalResponse,
 } from '@google/adk';
+import { z } from 'zod';
 
 // ── Tool: code execution (mock) ───────────────────────────────────────────────
 /**
- * Executes a TypeScript/JavaScript code snippet and returns the result.
- * @param code - The code snippet to execute
- * @param language - The programming language ('typescript' or 'javascript')
- * @returns Execution result or error message
+ * Inspects a code snippet without executing it.
+ * This intentionally avoids evaluating model-provided code in the host process.
  */
-function executeCode(code: string, language: string = 'javascript'): string {
-  // In production, use a sandboxed execution environment
-  try {
-    if (language === 'javascript' || language === 'typescript') {
-      // Safe eval for simple expressions only
-      const result = new Function(`"use strict"; return (${code})`)();
-      return `Result: ${JSON.stringify(result)}`;
-    }
-    return `Language '${language}' not supported in this sandbox.`;
-  } catch (err) {
-    return `Error: ${err instanceof Error ? err.message : String(err)}`;
-  }
+function inspectCode(code: string, language: string): {
+  language: string;
+  characterCount: number;
+  lineCount: number;
+  containsDynamicEvaluation: boolean;
+} {
+  return {
+    language,
+    characterCount: code.length,
+    lineCount: code.split('\n').length,
+    containsDynamicEvaluation: /\b(eval|Function)\s*\(/.test(code),
+  };
 }
 
 // ── Sub-Agent 1: Research Agent ───────────────────────────────────────────────
@@ -65,8 +64,18 @@ const codeAgent = new LlmAgent({
     'Use for coding questions, code generation, and technical implementation.',
   instruction:
     'You are an expert TypeScript/JavaScript developer. Write clean, well-typed, ' +
-    'idiomatic code with clear explanations. Use executeCode to test snippets.',
-  tools: [new FunctionTool(executeCode)],
+    'idiomatic code with clear explanations. Use inspectCode to review snippets without executing them.',
+  tools: [
+    new FunctionTool({
+      name: 'inspect_code',
+      description: 'Inspects code size and flags common dynamic-evaluation calls; does not execute code.',
+      parameters: z.object({
+        code: z.string().max(10000),
+        language: z.enum(['typescript', 'javascript']).default('typescript'),
+      }),
+      execute: ({ code, language }) => inspectCode(code, language),
+    }),
+  ],
 });
 
 // ── Sub-Agent 3: Writing Assistant ───────────────────────────────────────────
@@ -120,7 +129,7 @@ async function main(): Promise<void> {
   for (const query of queries) {
     console.log(`User: ${query}`);
 
-    const newMessage: Content = {
+    const newMessage = {
       role: 'user',
       parts: [{ text: query }],
     };
@@ -132,7 +141,7 @@ async function main(): Promise<void> {
     });
 
     for await (const event of events) {
-      if (event.isFinalResponse()) {
+      if (isFinalResponse(event)) {
         const text = event.content?.parts?.[0]?.text ?? '';
         console.log(`Agent: ${text.slice(0, 400)}${text.length > 400 ? '...' : ''}\n`);
       }

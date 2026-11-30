@@ -23,7 +23,7 @@ The repository is an example collection, not a distributable Python package. `to
 | Language | Upstream state checked on 2026-11-30 | Current repository state | Required follow-up |
 |---|---|---|---|
 | Python | ADK 2.15.1; Python 3.11+ | Lockfile previously resolved ADK 1.28.0 | Upgrade baseline and migrate 1.x-specific execution/session patterns. |
-| TypeScript | `@google/adk` 2.5.0 and `@google/adk-devtools` 2.5.0 observed in npm registry; ADK TypeScript 2.0 GA on 2026-08-21 | `@google/adk` and devtools `^0.1.0`; `@google/genai ^0.7.0` | Upgrade and compile all samples in ADK-15; review TypeScript 2.0 event and BaseNode changes. |
+| TypeScript | @google/adk 2.5.0 and @google/adk-devtools 2.5.0; official quickstart requires Node.js 24.13.0+ and npm 11.8.0+ | Updated in ADK-15 TypeScript PR: exact ADK/devtools 2.5.0, lockfile committed, NodeNext ESM config | All four Blog 05 samples type-check and build without model credentials; event helper, Zod-based FunctionTool and plugin APIs migrated. |
 | Go | ADK Go 2.8.0 on the 2.x main line; official README requires Go 1.26.10+ | Module `google.golang.org/adk v0.1.0`, Go 1.22 | Migrate module path to `google.golang.org/adk/v2`, upgrade toolchain and tests in ADK-15. |
 | Java | ADK Java 1.15.0 release on 2026-11-18 | Only a Java source example is present; its comment documents dependency 0.1.0 and no Maven/Gradle project is present | Verify current Maven coordinates and supported JDK, then add a reproducible build in ADK-15. Java has its own release line; do not infer Java 2.0 from Python/Go/TypeScript 2.0. |
 
@@ -34,6 +34,7 @@ The repository is an example collection, not a distributable Python package. `to
 - [ADK 2.0 release and migration guide](https://github.com/google/adk-docs/blob/main/docs/2.0/index.md)
 - [ADK Go releases](https://github.com/google/adk-go/releases)
 - [ADK Go installation and toolchain requirements](https://github.com/google/adk-go)
+- [ADK TypeScript quickstart and runtime requirements](https://adk.dev/get-started/typescript/)
 - [ADK TypeScript releases](https://github.com/google/adk-js/releases)
 - [ADK Java releases](https://github.com/google/adk-java/releases)
 
