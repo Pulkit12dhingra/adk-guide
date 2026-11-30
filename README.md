@@ -62,4 +62,4 @@ This README and the documentation under `adk-guide/` describe the Google ADK gui
 
 ## License and attribution
 
-The repository contains adaptations of examples inspired by the official Google ADK blog posts. Original article links and attribution are retained in the [historical blog index](adk-guide/README.md#historical-blog-index). Consult the upstream projects and articles for their respective licenses and terms.
+Original code and documentation authored for this repository are offered under the [MIT License](LICENSE). The repository also contains or refers to third-party SDKs, toolchain files and adaptations inspired by official Google ADK blog posts. Those materials are **not relicensed** by the root MIT license; their original licenses, copyright notices and attribution requirements continue to apply. See the [licensing and third-party materials guide](adk-guide/docs/licensing.md) and the [historical blog index](adk-guide/README.md#historical-blog-index) before reusing individual files.
