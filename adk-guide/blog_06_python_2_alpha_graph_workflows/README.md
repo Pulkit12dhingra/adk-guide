@@ -13,7 +13,7 @@ ADK Python 2.0 Alpha brings major orchestration upgrades:
 ## Files in This Folder
 - `01_loop_agent.py` — Agent that iterates until a goal is reached
 - `02_conditional_routing.py` — Dynamic branching based on content classification
-- `03_human_in_the_loop.py` — Tool confirmation and approval workflows
+- `03_human_in_the_loop.py` — End-to-end local tool confirmation, independent reviewer decision and ADK invocation resume
 - `04_graph_workflow.py` — Graph-based multi-agent DAG orchestration
 - `05_custom_orchestrator.py` — Building a custom BaseAgent orchestrator
 
@@ -29,3 +29,7 @@ pip install litellm!=1.82.7,!=1.82.8
 ## ⚠️ Security Advisory
 Unauthorized code was found in LiteLLM versions 1.82.7 and 1.82.8 on PyPI (March 24, 2026).
 If you used ADK Python with `eval` or `extensions` extras, rotate all secrets and credentials immediately.
+
+## Human approval example
+
+The current Blog 06 confirmation example uses `FunctionTool(require_confirmation=True)` and a host-side adapter that resumes the same ADK invocation after an explicit approve/deny decision. Run the model-backed CLI from the `adk-guide/` directory after configuring provider credentials. The terminal reviewer ID is illustrative, not authenticated; production applications must use authenticated middleware. See [the human approval guide](../docs/human-approval.md).

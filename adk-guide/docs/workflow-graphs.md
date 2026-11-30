@@ -57,11 +57,13 @@ Do not override `_run_async_impl()` merely to implement a route or graph. `BaseA
 
 ## Human approval boundary
 
-The migrated Blog 06 human-in-the-loop example uses `FunctionTool(require_confirmation=True)`. This ensures the tool call requests confirmation rather than executing immediately. The sample deliberately does not auto-approve. A host application must display the request, obtain an explicit decision, and resume the invocation correctly. This repository does not provide the authenticated host approval UI or complete resume/denial lifecycle. Treat the sample as a confirmation-request API illustration; consuming applications must implement and test the host-owned approval flow.
+The migrated Blog 06 human-in-the-loop example uses `FunctionTool(require_confirmation=True)`. The host adapter in `examples/workflows/human_approval.py` now demonstrates the complete local pause/review/resume path: it extracts the synthetic `adk_request_confirmation` call, shows the original tool and arguments, requires an independent reviewer decision, sends the matching `FunctionResponse`, and resumes the same invocation. Approval and denial are both covered by deterministic tests. See the [human approval guide](human-approval.md).
+
+The terminal reviewer ID is illustrative, not authenticated. Production hosts must derive reviewer identity from authenticated middleware, enforce reviewer authorization and separation of duties, persist pending approvals safely, and protect the approval transport. The repository does not provide an identity provider, production approval API/UI or durable multi-worker approval store. The security module's one-time argument-bound approval manager remains a separate host-enforced guardrail.
 
 ## Testing
 
-`tests/test_workflow_patterns.py` executes the pure-function graphs through the real ADK `Runner` and `InMemorySessionService`, with no model calls. It covers sequential output hand-off, parallel branch joining, urgent/standard route selection, bounded loop termination and graph-construction validation.
+`tests/test_workflow_patterns.py` executes the pure-function graphs through the real ADK `Runner` and `InMemorySessionService`, with no model calls. It covers sequential output hand-off, parallel branch joining, urgent/standard route selection, bounded loop termination and graph-construction validation. `tests/test_human_approval.py` uses a deterministic fake model and the real ADK runner to prove that approval resumes the original invocation and executes the side effect exactly once, while denial and invalid reviewer identity do not execute it.
 
 ```bash
 uv run --no-sync python -m pytest tests/test_workflow_patterns.py -q
