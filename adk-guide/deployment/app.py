@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import hmac
 import os
-from urllib.parse import urlparse
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlparse
 
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse

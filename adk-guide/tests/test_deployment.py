@@ -88,3 +88,48 @@ def test_vertex_config_requires_project_and_location(monkeypatch) -> None:
     config = DeploymentConfig.from_env()
     assert "missing_google_cloud_project" in config.readiness_errors
     assert "missing_google_cloud_location" in config.readiness_errors
+
+
+def test_request_size_limit_rejects_oversized_declared_body_before_auth(tmp_path: Path) -> None:
+    app = create_app(deployment_config(tmp_path))
+    with TestClient(app) as client:
+        response = client.post(
+            "/openapi.json",
+            content=b"",
+            headers={"Content-Length": "4097"},
+        )
+    assert response.status_code == 413
+    assert "Request body too large" in response.text
+
+
+def test_invalid_content_length_is_rejected(tmp_path: Path) -> None:
+    app = create_app(deployment_config(tmp_path))
+    with TestClient(app) as client:
+        response = client.post(
+            "/openapi.json",
+            content=b"",
+            headers={"Content-Length": "not-a-number"},
+        )
+    assert response.status_code == 400
+    assert "Invalid Content-Length" in response.text
+
+
+def test_invalid_limits_and_required_artifact_store_fail_readiness(
+    monkeypatch,
+) -> None:
+    agents_dir = Path(__file__).resolve().parents[1] / "deployment" / "agents"
+    monkeypatch.setenv("GOOGLE_API_KEY", "placeholder")
+    monkeypatch.setenv("ADK_API_BEARER_TOKEN", "placeholder-token")
+    monkeypatch.setenv("ADK_AGENTS_DIR", str(agents_dir))
+    monkeypatch.setenv("ADK_REQUIRE_PERSISTENT_SESSIONS", "false")
+    monkeypatch.setenv("ADK_REQUIRE_PERSISTENT_ARTIFACTS", "true")
+    monkeypatch.delenv("ADK_ARTIFACT_SERVICE_URI", raising=False)
+    monkeypatch.setenv("ADK_MAX_REQUEST_BYTES", "1")
+    monkeypatch.setenv("PORT", "70000")
+
+    config = DeploymentConfig.from_env()
+    assert "missing_persistent_artifact_store" in config.readiness_errors
+    assert "invalid_max_request_bytes" in config.readiness_errors
+    assert "invalid_port" in config.readiness_errors
+    assert config.max_request_bytes == 4 * 1024 * 1024
+    assert config.port == 8080
