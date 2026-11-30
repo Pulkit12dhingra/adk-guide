@@ -88,3 +88,20 @@ No provider adapter is shipped by default. This prevents accidental model calls 
 - Live evaluation validates explicit opt-in before importing the adapter module.
 - A live adapter must return a cost for every case and receives the remaining approved budget.
 - Mock runs are deterministic and credential-free; model variance is never used as a unit-test oracle.
+
+
+## End-to-end research assistant evaluation
+
+Run the reference project's credential-free evaluation against the actual
+SQLite FTS5 pipeline and synthetic fixture corpus:
+
+    uv run python scripts/evaluate_reference_project.py
+
+The versioned dataset is evaluation/datasets/reference_project_v1.json. It
+covers the deployment security policy, empty cross-tenant secret lookup,
+prompt-injection fixture handling and citation source-ID membership. This
+checks retrieval and provenance contracts only; it does not measure generated
+claim entailment or live model quality. Thresholds are in
+evaluation/thresholds_reference_project.json. The runner compares against the
+committed baseline at evaluation/baselines/reference_project_v1.json and fails
+when the configured retrieval/attribution thresholds regress.
