@@ -405,6 +405,60 @@
       "environment": [],
       "run": null,
       "validation": "deferred"
+    },
+    {
+      "id": "adk2-agent-basics",
+      "path": "examples/fundamentals/agent_basics.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL"
+      ],
+      "run": "uv run python examples/fundamentals/agent_basics.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-function-tools",
+      "path": "examples/tools/function_tools.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL"
+      ],
+      "run": "uv run python examples/tools/function_tools.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-structured-output",
+      "path": "examples/structured_output/structured_output_agent.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL"
+      ],
+      "run": "uv run python examples/structured_output/structured_output_agent.py",
+      "validation": "python_compile"
     }
   ]
 }
