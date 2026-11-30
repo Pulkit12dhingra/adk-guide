@@ -10,11 +10,11 @@ and how to initialise state before a pipeline runs.
 """
 
 import asyncio
+
 from google.adk.agents import LlmAgent, SequentialAgent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
-
 
 # ── Agent 1: Profile Builder — writes initial user profile to state ──────────
 profile_builder = LlmAgent(
@@ -115,9 +115,7 @@ async def main():
     async for event in runner.run_async(
         user_id="user_01",
         session_id=session.id,
-        new_message=types.Content(
-            role="user", parts=[types.Part(text=user_intro)]
-        ),
+        new_message=types.Content(role="user", parts=[types.Part(text=user_intro)]),
     ):
         if event.is_final_response():
             print("=== Personalised Learning Guide ===")

@@ -12,11 +12,11 @@ Use case: Customer support triage — route to billing, technical, or general su
 """
 
 import asyncio
+
 from google.adk.agents import LlmAgent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
-
 
 # ── Specialist Agents ─────────────────────────────────────────────────────────
 billing_agent = LlmAgent(
@@ -89,9 +89,7 @@ triage_router = LlmAgent(
 # ── Run triage system ──────────────────────────────────────────────────────────
 async def main():
     session_service = InMemorySessionService()
-    session = await session_service.create_session(
-        app_name="support_app", user_id="user_01"
-    )
+    session = await session_service.create_session(app_name="support_app", user_id="user_01")
     runner = Runner(
         agent=triage_router,
         app_name="support_app",
@@ -102,7 +100,10 @@ async def main():
         "I was charged twice for my subscription this month. I need a refund.",
         "I'm getting a 401 Unauthorized error when calling the API with my key.",
         "How do I update my email address on my account?",
-        "This is absolutely unacceptable! My service has been down for 3 days and nobody has helped me. I want to cancel everything!",
+        (
+            "This is absolutely unacceptable! My service has been down for 3 days and nobody "
+            "has helped me. I want to cancel everything!"
+        ),
     ]
 
     print("=== Customer Support Triage System ===\n")
@@ -112,9 +113,7 @@ async def main():
         async for event in runner.run_async(
             user_id="user_01",
             session_id=session.id,
-            new_message=types.Content(
-                role="user", parts=[types.Part(text=case)]
-            ),
+            new_message=types.Content(role="user", parts=[types.Part(text=case)]),
         ):
             if event.is_final_response():
                 text = event.content.parts[0].text

@@ -16,12 +16,12 @@ Use case: Content pipeline with parallel processing and conditional merge.
 """
 
 import asyncio
+
 from google.adk.agents import LlmAgent, ParallelAgent, SequentialAgent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.adk.tools import google_search
 from google.genai import types
-
 
 # ── STAGE 1: Input Analysis (single entry point) ──────────────────────────────
 input_analyser = LlmAgent(
@@ -175,13 +175,16 @@ final_assembler = LlmAgent(
 
 content_dag = SequentialAgent(
     name="content_production_dag",
-    description="Full content production DAG: analyse → [research||SEO||competitor] → synthesise → [draft||meta] → assemble",
+    description=(
+        "Full content production DAG: analyse → [research||SEO||competitor] "
+        "→ synthesise → [draft||meta] → assemble"
+    ),
     sub_agents=[
-        input_analyser,        # Stage 1
-        parallel_stage,        # Stage 2: parallel branches
-        content_synthesiser,   # Stage 3: merge
-        parallel_creation,     # Stage 4: parallel creation
-        final_assembler,       # Stage 5: final assembly
+        input_analyser,  # Stage 1
+        parallel_stage,  # Stage 2: parallel branches
+        content_synthesiser,  # Stage 3: merge
+        parallel_creation,  # Stage 4: parallel creation
+        final_assembler,  # Stage 5: final assembly
     ],
 )
 
@@ -189,9 +192,7 @@ content_dag = SequentialAgent(
 # ── Run the DAG ───────────────────────────────────────────────────────────────
 async def main():
     session_service = InMemorySessionService()
-    session = await session_service.create_session(
-        app_name="content_dag_app", user_id="user_01"
-    )
+    session = await session_service.create_session(app_name="content_dag_app", user_id="user_01")
     runner = Runner(
         agent=content_dag,
         app_name="content_dag_app",
@@ -204,14 +205,15 @@ async def main():
     )
 
     print(f"Content request: {request}\n")
-    print("Running DAG: analyse → [research||SEO||competitor] → synthesise → [draft||meta] → assemble\n")
+    print(
+        "Running DAG: analyse → [research||SEO||competitor] → synthesise "
+        "→ [draft||meta] → assemble\n"
+    )
 
     async for event in runner.run_async(
         user_id="user_01",
         session_id=session.id,
-        new_message=types.Content(
-            role="user", parts=[types.Part(text=request)]
-        ),
+        new_message=types.Content(role="user", parts=[types.Part(text=request)]),
     ):
         if event.is_final_response():
             print("=== Final Content Package ===")

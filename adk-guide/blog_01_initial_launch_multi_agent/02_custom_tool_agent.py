@@ -9,6 +9,7 @@ to understand when and how to call the function.
 """
 
 import asyncio
+
 from google.adk.agents import Agent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
@@ -28,16 +29,19 @@ def get_weather(city: str) -> dict:
     """
     # In production, call a real weather API here.
     mock_data = {
-        "london":  {"temperature": "15°C", "condition": "Cloudy",  "humidity": "78%"},
-        "tokyo":   {"temperature": "22°C", "condition": "Sunny",   "humidity": "55%"},
-        "new york":{"temperature": "18°C", "condition": "Partly Cloudy", "humidity": "62%"},
-        "sydney":  {"temperature": "25°C", "condition": "Clear",   "humidity": "45%"},
+        "london": {"temperature": "15°C", "condition": "Cloudy", "humidity": "78%"},
+        "tokyo": {"temperature": "22°C", "condition": "Sunny", "humidity": "55%"},
+        "new york": {"temperature": "18°C", "condition": "Partly Cloudy", "humidity": "62%"},
+        "sydney": {"temperature": "25°C", "condition": "Clear", "humidity": "45%"},
     }
-    return mock_data.get(city.lower(), {
-        "temperature": "N/A",
-        "condition":   "Unknown",
-        "humidity":    "N/A",
-    })
+    return mock_data.get(
+        city.lower(),
+        {
+            "temperature": "N/A",
+            "condition": "Unknown",
+            "humidity": "N/A",
+        },
+    )
 
 
 # ── Custom tool: unit conversion ──────────────────────────────────────────────
@@ -55,17 +59,17 @@ def convert_temperature(value: float, from_unit: str, to_unit: str) -> dict:
     """
     # Normalise to Celsius first
     celsius_map = {
-        "celsius":    lambda v: v,
+        "celsius": lambda v: v,
         "fahrenheit": lambda v: (v - 32) * 5 / 9,
-        "kelvin":     lambda v: v - 273.15,
+        "kelvin": lambda v: v - 273.15,
     }
     to_map = {
-        "celsius":    lambda c: c,
+        "celsius": lambda c: c,
         "fahrenheit": lambda c: c * 9 / 5 + 32,
-        "kelvin":     lambda c: c + 273.15,
+        "kelvin": lambda c: c + 273.15,
     }
     celsius = celsius_map[from_unit.lower()](value)
-    result  = to_map[to_unit.lower()](celsius)
+    result = to_map[to_unit.lower()](celsius)
     return {"result": round(result, 2), "unit": to_unit}
 
 
@@ -86,9 +90,7 @@ weather_agent = Agent(
 # ── Run the agent ─────────────────────────────────────────────────────────────
 async def main():
     session_service = InMemorySessionService()
-    session = await session_service.create_session(
-        app_name="weather_app", user_id="user_01"
-    )
+    session = await session_service.create_session(app_name="weather_app", user_id="user_01")
     runner = Runner(
         agent=weather_agent,
         app_name="weather_app",
@@ -105,9 +107,7 @@ async def main():
         async for event in runner.run_async(
             user_id="user_01",
             session_id=session.id,
-            new_message=types.Content(
-                role="user", parts=[types.Part(text=query)]
-            ),
+            new_message=types.Content(role="user", parts=[types.Part(text=query)]),
         ):
             if event.is_final_response():
                 print(f"Agent: {event.content.parts[0].text}\n")

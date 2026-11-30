@@ -1,0 +1,33 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: detect-private-key
+        files: ^(adk-guide/|\.github/workflows/)
+      - id: check-yaml
+        files: ^(adk-guide/|\.github/workflows/)
+      - id: check-toml
+        files: ^adk-guide/
+
+  - repo: local
+    hooks:
+      - id: adk-ruff-check
+        name: Ruff lint (ADK examples)
+        entry: uv run --project adk-guide --group dev ruff check adk-guide
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: adk-ruff-format
+        name: Ruff format check (ADK examples)
+        entry: uv run --project adk-guide --group dev ruff format --check adk-guide
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: adk-example-validator
+        name: Validate ADK example catalogue
+        entry: uv run --project adk-guide --group dev python adk-guide/scripts/validate_examples.py
+        language: system
+        pass_filenames: false
+        always_run: true

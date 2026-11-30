@@ -13,6 +13,7 @@ Use case: An agent that can send emails or make API calls — requires approval 
 
 import asyncio
 from typing import Any
+
 from google.adk.agents import LlmAgent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
@@ -41,7 +42,7 @@ async def send_email(
         Confirmation with message_id and timestamp
     """
     # In production, integrate with SendGrid, Gmail API, etc.
-    print(f"\n📧 Email would be sent:")
+    print("\n📧 Email would be sent:")
     print(f"   To:      {to}")
     print(f"   Subject: {subject}")
     print(f"   Body:    {body[:100]}...")
@@ -70,7 +71,7 @@ async def delete_record(
     Returns:
         Confirmation of deletion
     """
-    print(f"\n🗑️  Record deletion requested:")
+    print("\n🗑️  Record deletion requested:")
     print(f"   Table:     {table}")
     print(f"   Record ID: {record_id}")
 
@@ -94,7 +95,12 @@ def read_database(query: str) -> list[dict]:
     """
     # Mock data
     return [
-        {"id": "rec_001", "name": "Alice Johnson", "email": "alice@example.com", "status": "active"},
+        {
+            "id": "rec_001",
+            "name": "Alice Johnson",
+            "email": "alice@example.com",
+            "status": "active",
+        },
         {"id": "rec_002", "name": "Bob Smith", "email": "bob@example.com", "status": "inactive"},
     ]
 
@@ -114,7 +120,7 @@ async def require_confirmation(
     if tool_name not in SENSITIVE_TOOLS:
         return True  # safe tools proceed automatically
 
-    print(f"\n⚠️  CONFIRMATION REQUIRED")
+    print("\n⚠️  CONFIRMATION REQUIRED")
     print(f"   Tool: {tool_name}")
     print(f"   Args: {tool_args}")
     print("   Type 'yes' to approve, anything else to cancel: ", end="")
@@ -155,9 +161,7 @@ admin_agent = LlmAgent(
 # ── Run demo ───────────────────────────────────────────────────────────────────
 async def main():
     session_service = InMemorySessionService()
-    session = await session_service.create_session(
-        app_name="admin_app", user_id="user_01"
-    )
+    session = await session_service.create_session(app_name="admin_app", user_id="user_01")
     runner = Runner(
         agent=admin_agent,
         app_name="admin_app",
@@ -169,7 +173,10 @@ async def main():
 
     queries = [
         "Show me all users in the database.",
-        "Send an email to alice@example.com with subject 'Welcome Back' and body 'We miss you! Come check out our new features.'",
+        (
+            "Send an email to alice@example.com with subject 'Welcome Back' and body "
+            "'We miss you! Come check out our new features.'"
+        ),
     ]
 
     for query in queries:
@@ -177,9 +184,7 @@ async def main():
         async for event in runner.run_async(
             user_id="user_01",
             session_id=session.id,
-            new_message=types.Content(
-                role="user", parts=[types.Part(text=query)]
-            ),
+            new_message=types.Content(role="user", parts=[types.Part(text=query)]),
         ):
             if event.is_final_response():
                 print(f"Agent: {event.content.parts[0].text}\n")
