@@ -49,3 +49,6 @@ workspace/
 
 # Jupyter transient files
 .ipynb_checkpoints/
+
+# Generated evaluation reports (committed baselines live in evaluation/baselines/)
+evaluation/results/
