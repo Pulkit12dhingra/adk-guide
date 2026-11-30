@@ -26,13 +26,13 @@ The Python project uses a committed `uv.lock` and a current ADK 2.x baseline. In
 cd adk-guide
 uv sync                         # Core Python ADK examples
 uv sync --extra mcp             # Blog 01 MCP tool example
-uv sync --extra a2a             # A2A example in Blog 04
+uv sync --extra a2a             # Optional A2A integration examples (ADK-07)
 uv sync --extra agent-platform  # Optional Agent Platform deployment example
 
 export GOOGLE_API_KEY="your-gemini-api-key"
 ```
 
-The Blog 04 Interactions API examples are being migrated from the unsupported legacy `google-generativeai` client to the current `google-genai` client. The private `interactions-api-transport` integration is not part of the default installation. See [the compatibility and migration matrix](docs/compatibility-matrix.md) and [example-by-example status](docs/example-compatibility.md) before running those examples.
+The Blog 04 Interactions API examples now use the supported `google-genai` client (`client.aio.interactions`). The old `google-generativeai` client and private `interactions-api-transport` dependency have been removed. See [the Interactions API guide](docs/interactions-api.md) and [example-by-example status](docs/example-compatibility.md).
 
 Go, TypeScript and Java examples have independent SDK/toolchain requirements. Their version upgrades and reproducible build instructions are tracked separately; see the compatibility matrix.
 
@@ -69,6 +69,14 @@ uv run python examples/workflows/workflow_patterns.py
 ```
 
 See [Workflow Graph Patterns](docs/workflow-graphs.md) for graph validation, joins, routing and migration notes.
+
+---
+
+## Current Interactions API integration
+
+The Blog 04 samples use the public `google-genai` Interactions API for single-turn requests, stateful conversations, background execution, managed Deep Research and ADK `FunctionTool` integration. The helper layer is in `examples/integrations/interactions_api.py`.
+
+See [Interactions API Integration](docs/interactions-api.md) for storage/privacy behaviour, timeout handling and the supported request contract.
 
 ---
 
@@ -111,7 +119,7 @@ Install `uv sync --locked --group dev --extra db` before running the persistent-
 - Stateful multi-turn conversation (`previous_interaction_id`)
 - Background execution for long-running tasks
 - Deep Research Agent integration
-- ADK + Interactions API transport
+- ADK FunctionTool adapter for the Interactions API
 
 ### Blog 5 — ADK for TypeScript (December 2025)
 - Basic TypeScript agent

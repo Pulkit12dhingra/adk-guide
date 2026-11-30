@@ -149,71 +149,88 @@
       "id": "blog04-basic-interactions",
       "path": "blog_04_interactions_api/01_basic_interactions_api.py",
       "language": "python",
-      "status": "blocked",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Blocked: migrate from google-generativeai to google-genai in ADK-06"
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials"
       ],
       "environment": [
-        "GOOGLE_API_KEY"
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI"
       ],
-      "run": null,
+      "run": "uv run python blog_04_interactions_api/01_basic_interactions_api.py",
       "validation": "python_compile"
     },
     {
       "id": "blog04-stateful-conversation",
       "path": "blog_04_interactions_api/02_stateful_conversation.py",
       "language": "python",
-      "status": "blocked",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Blocked: migrate from google-generativeai to google-genai in ADK-06"
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials; server-side interaction storage enabled"
       ],
       "environment": [
-        "GOOGLE_API_KEY"
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI"
       ],
-      "run": null,
+      "run": "uv run python blog_04_interactions_api/02_stateful_conversation.py",
       "validation": "python_compile"
     },
     {
       "id": "blog04-background-execution",
       "path": "blog_04_interactions_api/03_background_execution.py",
       "language": "python",
-      "status": "blocked",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Blocked: migrate from google-generativeai to google-genai in ADK-06"
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials; stored interactions enabled"
       ],
       "environment": [
-        "GOOGLE_API_KEY"
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI"
       ],
-      "run": null,
+      "run": "uv run python blog_04_interactions_api/03_background_execution.py",
       "validation": "python_compile"
     },
     {
       "id": "blog04-deep-research",
       "path": "blog_04_interactions_api/04_deep_research_agent.py",
       "language": "python",
-      "status": "blocked",
+      "status": "optional",
       "prerequisites": [
-        "Blocked: migrate from google-generativeai to google-genai in ADK-06"
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials",
+        "Access to the managed Deep Research preview agent in your project/region"
       ],
       "environment": [
-        "GOOGLE_API_KEY"
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI"
       ],
-      "run": null,
+      "run": "uv run python blog_04_interactions_api/04_deep_research_agent.py",
       "validation": "python_compile"
     },
     {
-      "id": "blog04-private-interactions-transport",
-      "path": "blog_04_interactions_api/05_adk_with_interactions_transport.py",
+      "id": "blog04-adk-interactions-adapter",
+      "path": "blog_04_interactions_api/05_adk_with_interactions_adapter.py",
       "language": "python",
-      "status": "blocked",
+      "status": "optional",
       "prerequisites": [
-        "Blocked: private interactions-api-transport is unavailable on the public default package index",
-        "Replace with a public supported adapter or archive in ADK-06"
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials",
+        "Access to the managed Deep Research preview agent in your project/region"
       ],
       "environment": [
-        "GOOGLE_API_KEY"
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL"
       ],
-      "run": null,
+      "run": "uv run python blog_04_interactions_api/05_adk_with_interactions_adapter.py",
       "validation": "python_compile"
     },
     {
