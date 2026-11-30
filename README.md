@@ -9,7 +9,7 @@ This repository keeps the original blog/tutorial chronology while separating it 
 - **[Getting started](adk-guide/docs/getting-started.md)** — install the Python environment and run a credential-free example.
 - **[Documentation index](adk-guide/docs/README.md)** — setup, architecture, testing, security, operations and migration guides.
 - **[Current project overview](adk-guide/README.md)** — maintained examples and historical blog index.
-- **[Example catalogue](adk-guide/examples/README.md)** — all 57 registered examples, prerequisites, run commands and validation status.
+- **[Example catalogue](adk-guide/examples/README.md)** — all 58 registered examples, prerequisites, run commands and validation status.
 - **[SDK compatibility matrix](adk-guide/docs/compatibility-matrix.md)** — pinned SDK baselines and runtime requirements.
 - **[Migration guide](adk-guide/docs/migration-guide.md)** — important API and runtime changes across language SDKs.
 - **[Contributing](CONTRIBUTING.md)** — how to add or update examples safely.
