@@ -38,3 +38,5 @@ The `resilience/` folder demonstrates bounded retries, idempotency, local applic
 The repository-level `evaluation/` package and `scripts/evaluate_agents.py` provide deterministic tool-choice, task, routing, retrieval and attribution regression checks. See [the evaluation guide](../evaluation/README.md) and [the notebook walkthrough](../notebook_examples/08_agent_evaluation.ipynb).
 
 When adding an example, update this manifest in the same PR and add a test/validation path appropriate to the language. Never mark a sample ready solely because it compiles or imports.
+
+The `observability/` folder demonstrates ADK plugin callbacks, metadata-only structured events, explicit token-cost estimation and ADK OpenTelemetry spans stored locally in SQLite. Prompt/tool content capture is disabled. The model-backed agent requires credentials; the tests and notebook are offline. See [the observability guide](../docs/observability.md) and [notebook](../notebook_examples/10_observability.ipynb).
