@@ -10,10 +10,11 @@
  *
  * Run:
  *   export GOOGLE_API_KEY="your-api-key"
- *   npx ts-node 02_custom_tool_agent.ts
+ *   npx adk run 02_custom_tool_agent.ts
  */
 
-import { LlmAgent, FunctionTool, InMemorySessionService, Runner } from '@google/adk';
+import { LlmAgent, FunctionTool, InMemorySessionService, Runner, isFinalResponse } from '@google/adk';
+import { z } from 'zod';
 
 // ── Tool types ────────────────────────────────────────────────────────────────
 interface WeatherResult {
@@ -158,9 +159,29 @@ const utilityAgent = new LlmAgent({
     'check weather with getWeather, convert currencies with convertCurrency, ' +
     'and analyse text with analyseText. Always present results clearly.',
   tools: [
-    new FunctionTool(getWeather),
-    new FunctionTool(convertCurrency),
-    new FunctionTool(analyseText),
+    new FunctionTool({
+      name: 'get_weather',
+      description: 'Returns fixture weather data for a city.',
+      parameters: z.object({ city: z.string().min(1).max(100) }),
+      execute: ({ city }) => getWeather(city),
+    }),
+    new FunctionTool({
+      name: 'convert_currency',
+      description: 'Converts currencies using the documented illustrative rates.',
+      parameters: z.object({
+        amount: z.number().finite().nonnegative(),
+        fromCurrency: z.string().length(3),
+        toCurrency: z.string().length(3),
+      }),
+      execute: ({ amount, fromCurrency, toCurrency }) =>
+        convertCurrency(amount, fromCurrency, toCurrency),
+    }),
+    new FunctionTool({
+      name: 'analyse_text',
+      description: 'Calculates reading statistics for a text string.',
+      parameters: z.object({ text: z.string().max(20000) }),
+      execute: ({ text }) => analyseText(text),
+    }),
   ],
 });
 
@@ -194,7 +215,7 @@ async function main(): Promise<void> {
     });
 
     for await (const event of events) {
-      if (event.isFinalResponse()) {
+      if (isFinalResponse(event)) {
         console.log(`Agent: ${event.content?.parts?.[0]?.text ?? ''}\n`);
       }
     }

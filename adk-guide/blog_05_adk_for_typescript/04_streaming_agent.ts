@@ -10,13 +10,13 @@
  *
  * Run:
  *   export GOOGLE_API_KEY="your-api-key"
- *   npx ts-node 04_streaming_agent.ts
+ *   npx adk run 04_streaming_agent.ts
  *
  * Or launch the dev UI:
  *   npx adk web
  */
 
-import { LlmAgent, GOOGLE_SEARCH, InMemorySessionService, Runner } from '@google/adk';
+import { BasePlugin, LlmAgent, GOOGLE_SEARCH, InMemorySessionService, Runner, isFinalResponse } from '@google/adk';
 import * as process from 'process';
 
 // ── Streaming agent definition ────────────────────────────────────────────────
@@ -55,31 +55,24 @@ async function streamResponse(
       }
     }
 
-    if (event.isFinalResponse()) {
+    if (isFinalResponse(event)) {
       process.stdout.write('\n\n');
     }
   }
 }
 
-// ── Session callback: log agent actions ───────────────────────────────────────
-function createDebugRunner(agent: LlmAgent, appName: string): Runner {
-  const sessionService = new InMemorySessionService();
+// ── Plugin: observe events using the current ADK plugin lifecycle ────────────
+class DebugPlugin extends BasePlugin {
+  constructor() {
+    super('streaming_debug');
+  }
 
-  return new Runner({
-    agent,
-    appName,
-    sessionService,
-    // Callback fires on every event for debugging
-    onEvent: (event) => {
-      if (event.isToolCall()) {
-        const toolName = event.toolCall?.name ?? 'unknown';
-        console.log(`\n[DEBUG] Tool called: ${toolName}`);
-      }
-      if (event.isToolResponse()) {
-        console.log(`[DEBUG] Tool response received`);
-      }
-    },
-  });
+  override async onEventCallback({
+    event,
+  }: Parameters<BasePlugin['onEventCallback']>[0]) {
+    console.log('[DEBUG] Event received from: ' + (event.author ?? 'unknown'));
+    return undefined;
+  }
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
@@ -95,6 +88,7 @@ async function main(): Promise<void> {
     agent: streamingAgent,
     appName: 'streaming_ts_app',
     sessionService,
+    plugins: [new DebugPlugin()],
   });
 
   console.log('=== ADK TypeScript Streaming Demo ===\n');

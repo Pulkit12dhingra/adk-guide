@@ -1,32 +1,52 @@
 # Blog 05 — Introducing Agent Development Kit for TypeScript
+
 **Published:** December 17, 2025
-**Source:** https://developers.googleblog.com/introducing-agent-development-kit-for-typescript-build-ai-agents-with-the-power-of-a-code-first-approach/
+**Compatibility checked:** November 30, 2026
+**Upstream SDK:** @google/adk 2.5.0 and @google/adk-devtools 2.5.0
 
-## What This Blog Covers
-Google expanded ADK to TypeScript, bringing code-first agent development to the
-JavaScript/TypeScript ecosystem. Key features:
-- **Full TypeScript support** — type safety, IntelliSense, and modern tooling
-- **Same ADK concepts** — agents, tools, sessions, runners — all in TypeScript
-- **Built-in dev UI** — `@google/adk-devtools` for testing and debugging
-- **Gemini-optimised** — works best with Gemini models, but model-agnostic
-- **npm ecosystem** — integrates with any npm library as a tool
+This folder retains the four TypeScript examples from the original Blog 05 walkthrough while keeping their SDK usage buildable against the current TypeScript ADK release line.
 
-## Files in This Folder
-- `01_basic_agent.ts` — Simple agent with Google Search
-- `02_custom_tool_agent.ts` — Agent with custom TypeScript tools
-- `03_multi_agent_system.ts` — Coordinator with sub-agents
-- `04_streaming_agent.ts` — Real-time streaming responses
-- `package.json` — Project dependencies
-- `tsconfig.json` — TypeScript configuration
+## Prerequisites
 
-## Setup
-```bash
-npm install
-export GOOGLE_API_KEY="your-gemini-api-key"
+- Node.js 24.13.0 or later
+- npm 11.8.0 or later
+- No API key is needed to install dependencies, type-check, or build the examples
+- A GOOGLE_API_KEY is required only when running the Gemini-backed examples
 
-# Run with ts-node
-npx ts-node 01_basic_agent.ts
+## Install and validate
 
-# Or use the built-in dev UI
-npx adk web
-```
+Run from this directory:
+
+    npm ci
+    npm run typecheck
+    npm run build
+
+npm ci uses the committed lockfile. The type-check and build steps are deterministic and do not make model calls.
+
+## Run an example
+
+    export GOOGLE_API_KEY="your-api-key"
+    npx adk run 01_basic_agent.ts
+
+Launch the development UI with:
+
+    npx adk web
+
+The ADK development UI is for local development and debugging, not production hosting.
+
+## Examples
+
+- 01_basic_agent.ts — Google Search agent and async event stream
+- 02_custom_tool_agent.ts — schema-validated FunctionTool examples using Zod
+- 03_multi_agent_system.ts — coordinator with research, code-inspection, and writing sub-agents
+- 04_streaming_agent.ts — event streaming and a BasePlugin observer
+
+The weather and currency tools use illustrative local fixtures, not live data providers. The code-inspection tool reports simple metadata and deliberately does not execute model-supplied code.
+
+## Compatibility notes
+
+The samples use the ADK 2.x isFinalResponse(event) helper, object-based FunctionTool configuration with Zod schemas, and the current plugin callback lifecycle. Do not infer feature parity with Python from shared terminology; consult ../docs/compatibility-matrix.md for language-specific support and upstream references.
+
+Official documentation:
+- https://adk.dev/get-started/typescript/
+- https://github.com/google/adk-js/releases
