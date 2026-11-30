@@ -1,0 +1,410 @@
+{
+  "schema_version": 1,
+  "examples": [
+    {
+      "id": "blog01-single-agent",
+      "path": "blog_01_initial_launch_multi_agent/01_single_agent.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11; install the locked environment with uv sync"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "uv run python blog_01_initial_launch_multi_agent/01_single_agent.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog01-custom-tool-agent",
+      "path": "blog_01_initial_launch_multi_agent/02_custom_tool_agent.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11; install the locked environment with uv sync"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "uv run python blog_01_initial_launch_multi_agent/02_custom_tool_agent.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog01-multi-agent-system",
+      "path": "blog_01_initial_launch_multi_agent/03_multi_agent_system.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11; install the locked environment with uv sync"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "uv run python blog_01_initial_launch_multi_agent/03_multi_agent_system.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog01-streaming-agent",
+      "path": "blog_01_initial_launch_multi_agent/04_streaming_agent.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11; install the locked environment with uv sync"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "uv run python blog_01_initial_launch_multi_agent/04_streaming_agent.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog01-mcp-tool-agent",
+      "path": "blog_01_initial_launch_multi_agent/05_mcp_tool_agent.py",
+      "language": "python",
+      "status": "optional",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --extra mcp",
+        "A compatible local MCP server"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "uv sync --locked --extra mcp && uv run python blog_01_initial_launch_multi_agent/05_mcp_tool_agent.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog02-sequential-pipeline",
+      "path": "blog_02_python_v1_java_google_io/01_sequential_agent_pipeline.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11; install the locked environment with uv sync"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "uv run python blog_02_python_v1_java_google_io/01_sequential_agent_pipeline.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog02-parallel-research",
+      "path": "blog_02_python_v1_java_google_io/02_parallel_agent_research.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11; install the locked environment with uv sync"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "uv run python blog_02_python_v1_java_google_io/02_parallel_agent_research.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog02-session-state",
+      "path": "blog_02_python_v1_java_google_io/04_agent_with_session_state.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11; install the locked environment with uv sync"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "uv run python blog_02_python_v1_java_google_io/04_agent_with_session_state.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog02-agent-platform-deployment",
+      "path": "blog_02_python_v1_java_google_io/03_deploy_to_agent_engine.py",
+      "language": "python",
+      "status": "optional",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --extra agent-platform",
+        "Google Cloud project and Application Default Credentials"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY",
+        "GOOGLE_CLOUD_PROJECT",
+        "GOOGLE_CLOUD_LOCATION"
+      ],
+      "run": "uv sync --locked --extra agent-platform && uv run python blog_02_python_v1_java_google_io/03_deploy_to_agent_engine.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog04-basic-interactions",
+      "path": "blog_04_interactions_api/01_basic_interactions_api.py",
+      "language": "python",
+      "status": "blocked",
+      "prerequisites": [
+        "Blocked: migrate from google-generativeai to google-genai in ADK-06"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": null,
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog04-stateful-conversation",
+      "path": "blog_04_interactions_api/02_stateful_conversation.py",
+      "language": "python",
+      "status": "blocked",
+      "prerequisites": [
+        "Blocked: migrate from google-generativeai to google-genai in ADK-06"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": null,
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog04-background-execution",
+      "path": "blog_04_interactions_api/03_background_execution.py",
+      "language": "python",
+      "status": "blocked",
+      "prerequisites": [
+        "Blocked: migrate from google-generativeai to google-genai in ADK-06"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": null,
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog04-deep-research",
+      "path": "blog_04_interactions_api/04_deep_research_agent.py",
+      "language": "python",
+      "status": "blocked",
+      "prerequisites": [
+        "Blocked: migrate from google-generativeai to google-genai in ADK-06"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": null,
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog04-private-interactions-transport",
+      "path": "blog_04_interactions_api/05_adk_with_interactions_transport.py",
+      "language": "python",
+      "status": "blocked",
+      "prerequisites": [
+        "Blocked: private interactions-api-transport is unavailable on the public default package index",
+        "Replace with a public supported adapter or archive in ADK-06"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": null,
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog06-loop-agent",
+      "path": "blog_06_python_2_alpha_graph_workflows/01_loop_agent.py",
+      "language": "python",
+      "status": "needs-migration",
+      "prerequisites": [
+        "Python >=3.11; install the locked environment with uv sync"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "uv run python blog_06_python_2_alpha_graph_workflows/01_loop_agent.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog06-conditional-routing",
+      "path": "blog_06_python_2_alpha_graph_workflows/02_conditional_routing.py",
+      "language": "python",
+      "status": "needs-migration",
+      "prerequisites": [
+        "Python >=3.11; install the locked environment with uv sync"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "uv run python blog_06_python_2_alpha_graph_workflows/02_conditional_routing.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog06-human-in-the-loop",
+      "path": "blog_06_python_2_alpha_graph_workflows/03_human_in_the_loop.py",
+      "language": "python",
+      "status": "needs-migration",
+      "prerequisites": [
+        "Python >=3.11; install the locked environment with uv sync"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "uv run python blog_06_python_2_alpha_graph_workflows/03_human_in_the_loop.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog06-graph-workflow",
+      "path": "blog_06_python_2_alpha_graph_workflows/04_graph_workflow.py",
+      "language": "python",
+      "status": "needs-migration",
+      "prerequisites": [
+        "Python >=3.11; install the locked environment with uv sync"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "uv run python blog_06_python_2_alpha_graph_workflows/04_graph_workflow.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "blog06-custom-orchestrator",
+      "path": "blog_06_python_2_alpha_graph_workflows/05_custom_orchestrator.py",
+      "language": "python",
+      "status": "needs-migration",
+      "prerequisites": [
+        "Python >=3.11; install the locked environment with uv sync"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "uv run python blog_06_python_2_alpha_graph_workflows/05_custom_orchestrator.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "go-basic-agent",
+      "path": "blog_03_adk_for_go/01_basic_agent/main.go",
+      "language": "go",
+      "status": "needs-migration",
+      "prerequisites": [
+        "Go 1.26.10+",
+        "Migrate module path to google.golang.org/adk/v2 in ADK-15"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "cd blog_03_adk_for_go && go run ./01_basic_agent",
+      "validation": "deferred"
+    },
+    {
+      "id": "go-custom-tool-agent",
+      "path": "blog_03_adk_for_go/02_custom_tool_agent/main.go",
+      "language": "go",
+      "status": "needs-migration",
+      "prerequisites": [
+        "Go 1.26.10+",
+        "Migrate module path to google.golang.org/adk/v2 in ADK-15"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "cd blog_03_adk_for_go && go run ./02_custom_tool_agent",
+      "validation": "deferred"
+    },
+    {
+      "id": "go-multi-agent-a2a",
+      "path": "blog_03_adk_for_go/03_multi_agent_a2a/main.go",
+      "language": "go",
+      "status": "needs-migration",
+      "prerequisites": [
+        "Go 1.26.10+",
+        "Migrate module path to google.golang.org/adk/v2 in ADK-15"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "cd blog_03_adk_for_go && go run ./03_multi_agent_a2a",
+      "validation": "deferred"
+    },
+    {
+      "id": "go-database-agent",
+      "path": "blog_03_adk_for_go/04_database_agent/main.go",
+      "language": "go",
+      "status": "needs-migration",
+      "prerequisites": [
+        "Go 1.26.10+",
+        "Migrate module path to google.golang.org/adk/v2 in ADK-15"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "cd blog_03_adk_for_go && go run ./04_database_agent",
+      "validation": "deferred"
+    },
+    {
+      "id": "typescript-basic-agent",
+      "path": "blog_05_adk_for_typescript/01_basic_agent.ts",
+      "language": "typescript",
+      "status": "needs-migration",
+      "prerequisites": [
+        "Node.js runtime supported by ADK TypeScript 2.x",
+        "Upgrade @google/adk and @google/genai in ADK-15"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "cd blog_05_adk_for_typescript && npm install && npm run build",
+      "validation": "deferred"
+    },
+    {
+      "id": "typescript-custom-tool-agent",
+      "path": "blog_05_adk_for_typescript/02_custom_tool_agent.ts",
+      "language": "typescript",
+      "status": "needs-migration",
+      "prerequisites": [
+        "Node.js runtime supported by ADK TypeScript 2.x",
+        "Upgrade @google/adk and @google/genai in ADK-15"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "cd blog_05_adk_for_typescript && npm install && npm run build",
+      "validation": "deferred"
+    },
+    {
+      "id": "typescript-multi-agent-system",
+      "path": "blog_05_adk_for_typescript/03_multi_agent_system.ts",
+      "language": "typescript",
+      "status": "needs-migration",
+      "prerequisites": [
+        "Node.js runtime supported by ADK TypeScript 2.x",
+        "Upgrade @google/adk and @google/genai in ADK-15"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "cd blog_05_adk_for_typescript && npm install && npm run build",
+      "validation": "deferred"
+    },
+    {
+      "id": "typescript-streaming-agent",
+      "path": "blog_05_adk_for_typescript/04_streaming_agent.ts",
+      "language": "typescript",
+      "status": "needs-migration",
+      "prerequisites": [
+        "Node.js runtime supported by ADK TypeScript 2.x",
+        "Upgrade @google/adk and @google/genai in ADK-15"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY"
+      ],
+      "run": "cd blog_05_adk_for_typescript && npm install && npm run build",
+      "validation": "deferred"
+    },
+    {
+      "id": "java-hello-time-agent",
+      "path": "blog_02_python_v1_java_google_io/HelloTimeAgent.java",
+      "language": "java",
+      "status": "blocked",
+      "prerequisites": [
+        "Blocked: no Maven/Gradle descriptor; verify Java ADK coordinates and JDK in ADK-15"
+      ],
+      "environment": [],
+      "run": null,
+      "validation": "deferred"
+    }
+  ]
+}

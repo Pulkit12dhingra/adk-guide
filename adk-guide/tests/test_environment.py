@@ -29,3 +29,13 @@ def test_google_genai_interactions_resource_is_available() -> None:
     """The supported Gen AI client exposes Interactions without a network request."""
     client = genai.Client(api_key="offline-placeholder")
     assert client.interactions is not None
+
+
+def test_default_test_environment_blocks_network_access() -> None:
+    """The autouse fixture rejects accidental live HTTP/socket calls."""
+    import socket
+
+    import pytest
+
+    with pytest.raises(AssertionError, match="Network access is disabled"):
+        socket.create_connection(("example.invalid", 443), timeout=0.1)

@@ -24,3 +24,10 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+
+      - id: adk-example-validator
+        name: Validate ADK example catalogue
+        entry: uv run --project adk-guide --group dev python adk-guide/scripts/validate_examples.py
+        language: system
+        pass_filenames: false
+        always_run: true
