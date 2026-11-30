@@ -1,0 +1,57 @@
+name: ADK Go examples
+
+on:
+  pull_request:
+    paths:
+      - 'adk-guide/blog_03_adk_for_go/**'
+      - 'adk-guide/docs/compatibility-matrix.md'
+      - 'adk-guide/docs/example-compatibility.md'
+      - '.github/workflows/adk-go.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'adk-guide/blog_03_adk_for_go/**'
+      - 'adk-guide/docs/compatibility-matrix.md'
+      - 'adk-guide/docs/example-compatibility.md'
+      - '.github/workflows/adk-go.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: adk-go-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-vet:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: adk-guide/blog_03_adk_for_go
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.10'
+          cache: true
+          cache-dependency-path: adk-guide/blog_03_adk_for_go/go.sum
+
+      - name: Verify formatting
+        run: |
+          files="$(gofmt -l 01_basic_agent 02_custom_tool_agent 03_multi_agent_a2a 04_database_agent)"
+          if [ -n "$files" ]; then
+            echo "$files"
+            exit 1
+          fi
+
+      - name: Test all examples
+        run: go test ./...
+
+      - name: Race-test all examples
+        run: go test -race ./...
+
+      - name: Vet all examples
+        run: go vet ./...

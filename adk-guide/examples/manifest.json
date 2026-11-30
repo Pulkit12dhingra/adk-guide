@@ -313,10 +313,10 @@
       "id": "go-basic-agent",
       "path": "blog_03_adk_for_go/01_basic_agent/main.go",
       "language": "go",
-      "status": "needs-migration",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Go 1.26.10+",
-        "Migrate module path to google.golang.org/adk/v2 in ADK-15"
+        "Go 1.26.10 or later",
+        "google.golang.org/adk/v2 v2.8.0"
       ],
       "environment": [
         "GOOGLE_API_KEY"
@@ -328,10 +328,10 @@
       "id": "go-custom-tool-agent",
       "path": "blog_03_adk_for_go/02_custom_tool_agent/main.go",
       "language": "go",
-      "status": "needs-migration",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Go 1.26.10+",
-        "Migrate module path to google.golang.org/adk/v2 in ADK-15"
+        "Go 1.26.10 or later",
+        "google.golang.org/adk/v2 v2.8.0"
       ],
       "environment": [
         "GOOGLE_API_KEY"
@@ -343,10 +343,10 @@
       "id": "go-multi-agent-a2a",
       "path": "blog_03_adk_for_go/03_multi_agent_a2a/main.go",
       "language": "go",
-      "status": "needs-migration",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Go 1.26.10+",
-        "Migrate module path to google.golang.org/adk/v2 in ADK-15"
+        "Go 1.26.10 or later",
+        "google.golang.org/adk/v2 v2.8.0"
       ],
       "environment": [
         "GOOGLE_API_KEY"
@@ -358,13 +358,16 @@
       "id": "go-database-agent",
       "path": "blog_03_adk_for_go/04_database_agent/main.go",
       "language": "go",
-      "status": "needs-migration",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Go 1.26.10+",
-        "Migrate module path to google.golang.org/adk/v2 in ADK-15"
+        "Go 1.26.10 or later",
+        "google.golang.org/adk/v2 v2.8.0",
+        "MCP Toolbox server with a read-only tool configuration"
       ],
       "environment": [
-        "GOOGLE_API_KEY"
+        "GOOGLE_API_KEY",
+        "MCP_TOOLBOX_URL",
+        "MCP_TOOLBOX_ALLOWED_TOOLS"
       ],
       "run": "cd blog_03_adk_for_go && go run ./04_database_agent",
       "validation": "deferred"

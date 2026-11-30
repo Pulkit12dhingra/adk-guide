@@ -22,6 +22,12 @@ uv run --no-sync python scripts/validate_examples.py
 
 The validator checks duplicate IDs, allowed language/status/validation values, path containment and existence, environment-variable declarations against `.env.example`, runnable/blocked command consistency and Python syntax. It deliberately does not execute samples, start subprocesses, connect to external services or call models.
 
+## Cross-language examples
+
+The Go Blog 03 examples now target ADK Go v2.8.0 and Go 1.26.10+. They cover Google Search, schema-inferred custom function tools, a real remote A2A agent, and MCP Toolbox over Streamable HTTP. Run cd blog_03_adk_for_go && go test ./... && go vet ./... for credential-free compile and unit checks. The database sample requires an explicit read-only tool allowlist and user confirmation; see [the Go examples guide](../blog_03_adk_for_go/README.md).
+
+The TypeScript Blog 05 examples target ADK/devtools 2.5.0. Run cd blog_05_adk_for_typescript && npm ci && npm run typecheck && npm run build for credential-free validation. Model-backed execution remains optional.
+
 ## New ADK 2.x examples
 
 The `fundamentals/`, `tools/` and `structured_output/` folders contain current Python examples using `Agent`, `FunctionTool` and Pydantic-backed `output_schema`. Tool implementations are deterministic and independently testable. The weather function uses fixtures only; it is not a live weather API.

@@ -24,7 +24,7 @@ The repository is an example collection, not a distributable Python package. `to
 |---|---|---|---|
 | Python | ADK 2.15.1; Python 3.11+ | Lockfile previously resolved ADK 1.28.0 | Upgrade baseline and migrate 1.x-specific execution/session patterns. |
 | TypeScript | @google/adk 2.5.0 and @google/adk-devtools 2.5.0; official quickstart requires Node.js 24.13.0+ and npm 11.8.0+ | Updated in ADK-15 TypeScript PR: exact ADK/devtools 2.5.0, lockfile committed, NodeNext ESM config | All four Blog 05 samples type-check and build without model credentials; event helper, Zod-based FunctionTool and plugin APIs migrated. |
-| Go | ADK Go 2.8.0 on the 2.x main line; official README requires Go 1.26.10+ | Module `google.golang.org/adk v0.1.0`, Go 1.22 | Migrate module path to `google.golang.org/adk/v2`, upgrade toolchain and tests in ADK-15. |
+| Go | ADK Go v2.8.0 released 2026-11-16; Go 1.26.10+ required | Updated in ADK-15 Go PR: module google.golang.org/adk/v2 v2.8.0, Go 1.26.10 directive and committed go.sum | All four examples compile; deterministic tool tests, vet and race tests run without model credentials. |
 | Java | ADK Java 1.15.0 release on 2026-11-18 | Only a Java source example is present; its comment documents dependency 0.1.0 and no Maven/Gradle project is present | Verify current Maven coordinates and supported JDK, then add a reproducible build in ADK-15. Java has its own release line; do not infer Java 2.0 from Python/Go/TypeScript 2.0. |
 
 ### Upstream references
@@ -33,9 +33,11 @@ The repository is an example collection, not a distributable Python package. `to
 - [ADK Python package metadata and supported Python versions](https://github.com/google/adk-python/blob/main/pyproject.toml)
 - [ADK 2.0 release and migration guide](https://github.com/google/adk-docs/blob/main/docs/2.0/index.md)
 - [ADK Go releases](https://github.com/google/adk-go/releases)
+- [ADK Go quickstart and toolchain requirements](https://adk.dev/get-started/go/)
 - [ADK Go installation and toolchain requirements](https://github.com/google/adk-go)
 - [ADK TypeScript quickstart and runtime requirements](https://adk.dev/get-started/typescript/)
 - [ADK TypeScript releases](https://github.com/google/adk-js/releases)
+- [MCP Toolbox for Databases](https://googleapis.github.io/mcp-toolbox/)
 - [ADK Java releases](https://github.com/google/adk-java/releases)
 
 ## Protocol SDK snapshot
