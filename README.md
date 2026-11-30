@@ -12,6 +12,7 @@ This repository keeps the original blog/tutorial chronology while separating it 
 - **[Example catalogue](adk-guide/examples/README.md)** — all 58 registered examples, prerequisites, run commands and validation status.
 - **[SDK compatibility matrix](adk-guide/docs/compatibility-matrix.md)** — pinned SDK baselines and runtime requirements.
 - **[Migration guide](adk-guide/docs/migration-guide.md)** — important API and runtime changes across language SDKs.
+- **[Development history](adk-guide/docs/development-history.md)** — repository milestones with dates grounded in the Git history.
 - **[Contributing](CONTRIBUTING.md)** — how to add or update examples safely.
 
 ## Quick start: Python
