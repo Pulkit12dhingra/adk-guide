@@ -10,6 +10,7 @@ on:
       - ".pre-commit-config.yaml"
   push:
     branches: [master]
+    tags: ["v*"]
     paths:
       - "adk-guide/**"
       - "README.md"

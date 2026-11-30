@@ -10,6 +10,7 @@ on:
       - '.github/workflows/adk-java.yml'
   push:
     branches: [master]
+    tags: ["v*"]
     paths:
       - 'adk-guide/blog_02_python_v1_java_google_io/**'
       - 'adk-guide/docs/compatibility-matrix.md'
