@@ -268,12 +268,12 @@
       "id": "blog06-human-in-the-loop",
       "path": "blog_06_python_2_alpha_graph_workflows/03_human_in_the_loop.py",
       "language": "python",
-      "status": "partial",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
         "Python >=3.11",
         "uv sync --locked --group dev",
-        "Google Gen AI API key or Vertex AI credentials",
-        "Host application must authenticate the approver, resolve the confirmation request and resume or reject the invocation; this sample does not implement that lifecycle"
+        "Google Gen AI API key or Vertex AI credentials for the model-backed CLI",
+        "The local terminal reviewer ID is illustrative only; production hosts must authenticate reviewers"
       ],
       "environment": [
         "GOOGLE_API_KEY",
@@ -927,6 +927,19 @@
       ],
       "environment": [],
       "run": "uv run python -m pytest tests/test_reference_project.py -q",
+      "validation": "python_compile"
+    },
+    {
+      "id": "host-human-approval-adapter",
+      "path": "examples/workflows/human_approval.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev"
+      ],
+      "environment": [],
+      "run": "uv run --no-sync python -m pytest tests/test_human_approval.py -q",
       "validation": "python_compile"
     }
   ]

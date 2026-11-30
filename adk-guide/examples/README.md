@@ -85,3 +85,5 @@ The reference_project/ folder composes local RAG, host-enforced security, metada
 ## Adding an example
 
 When adding an example, update this manifest in the same PR and add a test/validation path appropriate to the language. Do not mark a sample ready solely because it compiles or imports. Update the relevant README and compatibility inventory, and run both repository validators.
+
+The `workflows/` folder includes a host-side ADK tool-confirmation adapter. It demonstrates explicit reviewer decisions, correct synthetic `adk_request_confirmation` responses and resuming the same invocation; its deterministic tests use a fake model. The local terminal reviewer ID is not authentication. See the [human approval guide](../docs/human-approval.md).

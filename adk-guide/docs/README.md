@@ -19,6 +19,7 @@ This index is the starting point for the maintained Google ADK Guide. The reposi
 |---|---|
 | [Core agent patterns](core-agent-patterns.md) | Agents, tools, structured output and deterministic local testing |
 | [Workflow graphs](workflow-graphs.md) | Sequential/parallel composition, joins, routing and bounded loops |
+| [Human approval](human-approval.md) | Tool-confirmation requests, independent review and invocation resume |
 | [Sessions and memory](sessions-and-memory.md) | State scopes, persistence, retrieval and privacy limitations |
 | [Protocol integrations](protocol-integrations.md) | MCP and A2A client/server patterns and trust boundaries |
 | [Interactions API](interactions-api.md) | Current Google Gen AI Interactions API integration |
