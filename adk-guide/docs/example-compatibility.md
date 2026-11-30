@@ -44,13 +44,20 @@ This inventory separates syntax/import validation from behavioural validation. A
 | MCP protocol examples | Current optional integration | MCP SDK 2.3.0; `MCPServer`, `McpToolset`, stdio and Streamable HTTP. | Local stdio handshake, tool discovery and tool invocation tests run in the optional protocol CI job. |
 | A2A protocol examples | Current optional integration | A2A SDK 1.3.1; `to_a2a` server and `RemoteA2aAgent(use_legacy=False)` client with the current integration extension. | Agent Card endpoint, protocol version and client integration configuration are tested locally; model-backed remote conversations are not run in CI. |
 
+### Security guardrails
+
+| Component | Current classification | Evidence / limitation | Planned action |
+|---|---|---|---|
+| `examples/security/guardrails.py` | Current and offline-tested | Fixed tool allow-list, role and tenant context, argument schema, one-time argument-bound approval, input/output/call/loop bounds, audit pseudonymization and common-secret redaction. | Extend the synthetic red-team corpus as additional tool classes are introduced. |
+| `examples/security/secure_agent.py` | Current optional model-backed example | ADK 2.x agent exposes one read-only `FunctionTool`; trusted session mapping supplies tenant and role. No live model call is part of CI. | Validate host-specific authentication, data-layer ACLs and approval UI in consuming applications. |
+| `notebook_examples/09_security_guardrails.ipynb` | Current optional notebook | Offline walkthrough of allow-list, injection, approval, redaction and ADK tool-schema boundaries. | Keep notebook and test coverage aligned. |
+
 ### Evaluation harness
 
 | Component | Current classification | Evidence / limitation | Planned action |
 |---|---|---|---|
 | `evaluation/runner.py` and `scripts/evaluate_agents.py` | Current and offline-tested | Versioned datasets, deterministic mock outputs, tool/routing/schema/task metrics, retrieval recall/MRR, source coverage, citation precision, latency/tokens/cost, threshold comparison and explicit live-adapter budget gate. | Add domain-specific datasets and provider adapters only with explicit cost controls. |
 | `evaluation/baselines/adk_core_v1.json` | Versioned regression baseline | Committed machine-readable output for the five-case core dataset. | Update only with a dataset version change and reviewed rationale. |
-| `scripts/evaluate_agents.py` | Current offline regression CLI | Runs deterministic mock datasets and threshold-based baseline comparisons. | Add domain-specific datasets as new examples are added. |
 | `notebook_examples/08_agent_evaluation.ipynb` | Current optional notebook | Runs deterministic metrics and fabricated-citation regression without provider calls. | Keep notebook and CLI outputs aligned. |
 
 ### Grounded RAG examples
@@ -76,3 +83,13 @@ This inventory separates syntax/import validation from behavioural validation. A
 - All maintained Python sample folders passed `python -m compileall` under the selected Python 3.12.7 environment.
 - Core ADK imports passed against ADK 2.15.1; MCP imports passed with the MCP extra; A2A imports passed with the A2A extra; Agent Platform imports passed with the Agent Platform extra.
 - This does not establish that all agent executions, remote deployments, Interactions API calls or cross-language builds work. Those require the task-specific tests listed above.
+
+
+### Security guardrail examples
+
+| Example | Current classification | Evidence / limitation | Planned action |
+|---|---|---|---|
+| `examples/security/guardrails.py` | Current deterministic controls | Host-side allow-list, role checks, argument validation, resource limits, approval, audit and redaction. | Add deployment-specific policy adapters where needed. |
+| `examples/security/secure_agent.py` | Current optional model-backed agent | One read-only tool; trusted session-to-tenant mapping; model cannot choose tenant or register tools. | Add identity-provider and approval-UI adapters in a deployment reference project. |
+| `examples/security/fixtures/red_team_cases.json` | Current synthetic corpus | Direct/indirect injection, tool escalation, cross-tenant, approval bypass, resource and secret leakage cases. | Expand with reviewed domain-specific adversarial cases. |
+| `notebook_examples/09_security_guardrails.ipynb` | Current optional notebook | Offline examples of allow-list, redaction, approval and loop guards. | Keep aligned with the Python guardrail API. |

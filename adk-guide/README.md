@@ -86,6 +86,25 @@ Live evaluations are a separate explicit opt-in and require a model, budget, cas
 
 ---
 
+## Security guardrails and red-team examples
+
+The security module demonstrates host-enforced tool allow-lists, role and tenant boundaries, strict argument validation, one-time human approvals for side effects, bounded inputs/tool calls/outputs, pseudonymous audit events and best-effort secret redaction. The ADK example exposes one read-only tool and derives tenant identity from trusted session mapping rather than model arguments.
+
+- Example: `examples/security/secure_agent.py`
+- Threat model and limitations: [Security Guardrails](docs/security-guardrails.md)
+- Red-team fixtures: `examples/security/fixtures/red_team_cases.json`
+- Notebook: `notebook_examples/09_security_guardrails.ipynb`
+
+Run the deterministic offline security tests:
+
+```bash
+uv run --no-sync python -m pytest tests/test_security_guardrails.py -q
+```
+
+The model-backed runner requires credentials. These controls are defense in depth, not a guarantee of prompt-injection immunity or a process sandbox.
+
+---
+
 ## Grounded RAG reference pattern
 
 The local RAG examples use SQLite FTS5 for deterministic lexical retrieval, with tenant-scoped search, idempotent ingestion, stable source IDs, evidence qualification, citation membership checks and prompt-injection-aware context boundaries. No vector database or hosted service is required.

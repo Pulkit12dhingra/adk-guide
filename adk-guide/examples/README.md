@@ -30,6 +30,11 @@ The `sessions/` and `memory/` folders demonstrate scoped state, persistent sessi
 
 The `rag/` folder demonstrates a local SQLite FTS5 retrieval pipeline with deterministic chunking, mandatory tenant filters, metadata/freshness filters, BM25 ranking, stable source IDs, deletion and a retrieval-only ADK agent. It requires no embedding model or hosted vector database. See [the RAG examples guide](rag/README.md) and [the step-by-step notebook](../notebook_examples/07_grounded_rag.ipynb). Run `uv run python -m examples.rag.ingest_fixtures` for offline ingestion and `uv run python -m scripts.evaluate_rag` for the deterministic Recall@k/MRR fixture benchmark; the model-backed agent requires provider credentials.
 
+The `security/` folder demonstrates application-enforced tool allow-lists, trusted session/tenant/role context, strict tool argument validation, one-time approvals, bounded resource usage, pseudonymous audit events and best-effort secret redaction. Run `uv run --no-sync python -m pytest tests/test_security_guardrails.py -q`; the model-backed agent requires credentials. See [the security guide](../docs/security-guardrails.md) and [security notebook](../notebook_examples/09_security_guardrails.ipynb).
+
 The repository-level `evaluation/` package and `scripts/evaluate_agents.py` provide deterministic tool-choice, task, routing, retrieval and attribution regression checks. See [the evaluation guide](../evaluation/README.md) and [the notebook walkthrough](../notebook_examples/08_agent_evaluation.ipynb).
 
 When adding an example, update this manifest in the same PR and add a test/validation path appropriate to the language. Never mark a sample ready solely because it compiles or imports.
+
+
+The `security/` folder contains application-enforced tool allow-lists, role/tenant checks, argument and resource limits, one-time host approval, secret redaction and red-team fixtures. See [Security Guardrails](../docs/security-guardrails.md) and the `notebook_examples/09_security_guardrails.ipynb` walkthrough.
