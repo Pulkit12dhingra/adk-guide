@@ -1,0 +1,44 @@
+# Example-by-example compatibility inventory
+
+**Last audited:** 2026-11-30  
+**Baseline:** ADK Python 2.15.1 / Google Gen AI SDK 2.34.0
+
+This inventory separates syntax/import validation from behavioural validation. A file that compiles or whose imports resolve is not automatically considered compatible with the ADK 2.x workflow runtime.
+
+## Python examples
+
+| Example | Current classification | Evidence / issue | Planned action |
+|---|---|---|---|
+| Blog 01 `01_single_agent.py` | Candidate current | Core `Agent`, runner, session and Google Search symbols are available in the 2.15.1 environment; syntax compilation passes. No live model call was made. | Add deterministic construction/tool tests and validate runner behaviour in ADK-03. |
+| Blog 01 `02_custom_tool_agent.py` | Candidate current | Core tool/agent imports are available; syntax compilation passes. | Validate tool schema, error handling and output behaviour in ADK-03. |
+| Blog 01 `03_multi_agent_system.py` | Needs behavioural validation | Uses `LlmAgent` and sub-agent composition; syntax compilation passes. | Test current delegation and handoff semantics in ADK-03/04. |
+| Blog 01 `04_streaming_agent.py` | Needs behavioural validation | Core streaming imports are available; syntax compilation passes. | Test current event and streaming semantics in ADK-03/08. |
+| Blog 01 `05_mcp_tool_agent.py` | Optional integration | MCP imports pass with `uv sync --extra mcp`; MCP is intentionally not a base dependency. | Add protocol failure tests and setup guidance in ADK-06. |
+| Blog 02 `01_sequential_agent_pipeline.py` | Needs behavioural validation | Uses 1.x-style `SequentialAgent` and `Runner`; syntax compilation passes. | Verify current workflow runtime semantics and migrate if needed in ADK-04. |
+| Blog 02 `02_parallel_agent_research.py` | Needs behavioural validation | Uses `ParallelAgent`; syntax compilation passes. | Verify branch isolation, fan-out/fan-in and failure propagation in ADK-04. |
+| Blog 02 `03_deploy_to_agent_engine.py` | Optional cloud integration; migration review required | `vertexai` and `vertexai.preview.reasoning_engines` imports resolve with `--extra agent-platform`; `AdkApp` and `ReasoningEngine` symbols exist. No deployment was attempted. | Validate the remote requirements and current deployment lifecycle in ADK-13. |
+| Blog 02 `04_agent_with_session_state.py` | Needs behavioural validation | Uses the 1.x runner/session API style; syntax compilation passes. | Add state isolation, persistence and event schema tests in ADK-05. |
+| Blog 04 `01_basic_interactions_api.py` | Incompatible legacy SDK | Imports `google.generativeai`; official Interactions API docs say this legacy SDK does not support the API. | Migrate to `from google import genai` and `client.interactions` in ADK-06. |
+| Blog 04 `02_stateful_conversation.py` | Incompatible legacy SDK | Same unsupported `google.generativeai` dependency. | Migrate to the current Interactions API and test server-side conversation state in ADK-06. |
+| Blog 04 `03_background_execution.py` | Incompatible legacy SDK | Same unsupported `google.generativeai` dependency. | Migrate and add polling, cancellation, timeout and terminal-state handling in ADK-06/12. |
+| Blog 04 `04_deep_research_agent.py` | Incompatible legacy SDK; optional A2A | Uses `google.generativeai` and A2A client imports. | Migrate Interactions API and validate A2A protocol behaviour in ADK-06. |
+| Blog 04 `05_adk_with_interactions_transport.py` | Blocked pending transport validation | Uses `google.generativeai` and a private `interactions-api-transport` integration not available from the public default index. | Replace with a public supported adapter or archive the sample; decide in ADK-06. |
+| Blog 06 `01_loop_agent.py` | Needs workflow migration review | Uses `LoopAgent` and `SequentialAgent`; syntax compilation passes. | Validate current loop/workflow graph semantics and bounds in ADK-04. |
+| Blog 06 `02_conditional_routing.py` | Needs workflow migration review | Conditional routing code predates the current Workflow Runtime; syntax compilation passes. | Rebuild with supported workflow routing and branch tests in ADK-04. |
+| Blog 06 `03_human_in_the_loop.py` | Needs HITL migration review | Uses the earlier tool-confirmation pattern; syntax compilation passes. | Verify pause/resume and approval semantics with current runtime in ADK-04/10. |
+| Blog 06 `04_graph_workflow.py` | Misdescribed as a general DAG | The current source composes `SequentialAgent` and `ParallelAgent`; this alone does not demonstrate arbitrary DAG routing/joins. | Implement a real graph workflow or correct the claim, with branch/merge tests, in ADK-04. |
+| Blog 06 `05_custom_orchestrator.py` | Incompatible custom execution pattern | Overrides `_run_async_impl()`. The official Python 2.0 migration guide says 1.x execution overrides are no longer the correct way to drive execution and may be bypassed by the Workflow Runtime. | Reimplement using supported workflow nodes/callbacks and prove the custom path executes in ADK-04. |
+
+## Other languages
+
+| Example group | Current classification | Evidence / issue | Planned action |
+|---|---|---|---|
+| Go Blog 03 | Requires major migration | `go.mod` uses `google.golang.org/adk v0.1.0` and Go 1.22; current ADK Go 2.x uses `google.golang.org/adk/v2` and requires Go 1.26.10+. | Update module path, toolchain and examples in ADK-15. |
+| TypeScript Blog 05 | Requires major migration | Package manifests use ADK/devtools `^0.1.0` and `@google/genai ^0.7.0`; npm registry currently reports ADK/devtools 2.5.0. | Upgrade, add lockfile and compile/test examples in ADK-15. |
+| Java Blog 02 | Not reproducibly buildable yet | Repository contains a source file with a documented Maven coordinate at 0.1.0 but no Maven/Gradle project descriptor. Current Java ADK release line is 1.15.0. | Verify coordinates/JDK and add a reproducible build in ADK-15. |
+
+## Validation boundary
+
+- All maintained Python sample folders passed `python -m compileall` under the selected Python 3.12.7 environment.
+- Core ADK imports passed against ADK 2.15.1; MCP imports passed with the MCP extra; A2A imports passed with the A2A extra; Agent Platform imports passed with the Agent Platform extra.
+- This does not establish that all agent executions, remote deployments, Interactions API calls or cross-language builds work. Those require the task-specific tests listed above.

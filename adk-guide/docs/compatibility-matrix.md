@@ -1,0 +1,77 @@
+# ADK SDK compatibility and migration baseline
+
+**Last verified:** 2026-11-30  
+**Purpose:** Record the upstream SDK state used to plan this repository's modernization. This is a snapshot, not a promise that the listed versions remain the newest after this date.
+
+## Supported project baseline
+
+| Area | Project policy | Reason |
+|---|---|---|
+| Python | Python `>=3.11` | The current official ADK Python package requires Python 3.11 or later. |
+| Python ADK | `google-adk>=2.15.1,<3.0` | 2.15.1 is the latest stable release verified on 2026-11-30 (released 2026-11-24). Keep the lockfile committed and update deliberately. |
+| Google Gen AI SDK | `google-genai>=2.34,<3.0` | Directly used by examples; ADK 2.15.1 requires the 2.34 line. The upper bound avoids the documented Gen AI SDK 3.x breaking changes. |
+| A2A | `uv sync --extra a2a` | Uses the official ADK A2A extra, not a separate unbounded direct dependency. |
+| MCP | `uv sync --extra mcp` | MCP is an optional ADK extra and is not required by every example. |
+| Agent Platform | `uv sync --extra agent-platform` | Cloud/deployment dependencies remain optional and are not installed for local examples. |
+
+The repository is an example collection, not a distributable Python package. `tool.uv.package = false` prevents `uv sync` from trying to build a wheel for a project that has no Python package directory.
+
+## Upstream language SDK snapshot
+
+| Language | Upstream state checked on 2026-11-30 | Current repository state | Required follow-up |
+|---|---|---|---|
+| Python | ADK 2.15.1; Python 3.11+ | Lockfile previously resolved ADK 1.28.0 | Upgrade baseline and migrate 1.x-specific execution/session patterns. |
+| TypeScript | `@google/adk` 2.5.0 and `@google/adk-devtools` 2.5.0 observed in npm registry; ADK TypeScript 2.0 GA on 2026-08-21 | `@google/adk` and devtools `^0.1.0`; `@google/genai ^0.7.0` | Upgrade and compile all samples in ADK-15; review TypeScript 2.0 event and BaseNode changes. |
+| Go | ADK Go 2.8.0 on the 2.x main line; official README requires Go 1.26.10+ | Module `google.golang.org/adk v0.1.0`, Go 1.22 | Migrate module path to `google.golang.org/adk/v2`, upgrade toolchain and tests in ADK-15. |
+| Java | ADK Java 1.15.0 release on 2026-11-18 | Only a Java source example is present; its comment documents dependency 0.1.0 and no Maven/Gradle project is present | Verify current Maven coordinates and supported JDK, then add a reproducible build in ADK-15. Java has its own release line; do not infer Java 2.0 from Python/Go/TypeScript 2.0. |
+
+### Upstream references
+
+- [ADK Python releases](https://github.com/google/adk-python/releases)
+- [ADK Python package metadata and supported Python versions](https://github.com/google/adk-python/blob/main/pyproject.toml)
+- [ADK 2.0 release and migration guide](https://github.com/google/adk-docs/blob/main/docs/2.0/index.md)
+- [ADK Go releases](https://github.com/google/adk-go/releases)
+- [ADK Go installation and toolchain requirements](https://github.com/google/adk-go)
+- [ADK TypeScript releases](https://github.com/google/adk-js/releases)
+- [ADK Java releases](https://github.com/google/adk-java/releases)
+
+## Python 1.x to 2.x migration risks found in this repository
+
+The official migration guide identifies several changes that are directly relevant to the existing examples:
+
+1. **Event schema and persistence:** ADK 2.0 adds `node_info` and `output` to events. Custom session stores with rigid columns and downstream strict JSON validators need a schema update.
+2. **Custom execution:** `BaseAgent` is now a workflow node. Custom overrides of 1.x execution methods such as `_run_async_impl()` are no longer the correct workflow execution mechanism and may be bypassed. The custom orchestrator sample must be redesigned using supported workflow nodes/callbacks.
+3. **Event emission:** Directly appending to session event lists or manually calling internal enqueue methods bypasses workflow-runtime control. Custom nodes should yield events through supported APIs.
+4. **Retries and HITL:** Broad `except Exception` blocks can hide failures from framework retry handling. Catching `BaseException` can swallow workflow interruption signals used for human input.
+5. **Workflow semantics:** The existing `SequentialAgent` and `ParallelAgent` examples must be compared with the current Workflow Runtime. Do not describe a sequential/parallel composition as an arbitrary DAG unless the code actually builds a graph with dependencies and routes.
+
+The existing Python examples primarily use familiar agent, runner and session imports. Import success alone does not prove semantic compatibility; each example needs behavioural tests as it is migrated.
+
+## Interactions API dependency decision
+
+The current Interactions API documentation supports the unified Google Gen AI SDK (`google-genai` Python 2.3.0 or later) and explicitly says the legacy `google-generativeai` SDK does not support the Interactions API. The project therefore declares `google-genai` directly and does not install `google-generativeai` in the default environment. The existing Blog 04 Interactions examples must be migrated to `from google import genai` and the current `client.interactions` interface in ADK-06. The private `interactions-api-transport` package is not part of the public default installation and must be separately validated or removed from the supported path.
+
+Reference: [Interactions API supported SDKs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions) and [Python Gen AI SDK Interactions guide](https://googleapis.github.io/python-genai/index.html#interactions).
+
+## Optional dependency policy
+
+- Core local examples install with `uv sync`.
+- A2A examples install with `uv sync --extra a2a`.
+- MCP examples install with `uv sync --extra mcp`.
+- Agent Platform deployment examples install with `uv sync --extra agent-platform`.
+- Do not add `google-generativeai` or the old `google-cloud-aiplatform[agent_engines]` line alongside the ADK 2.15.1 baseline: their Google Gen AI dependency constraints conflict with `google-genai>=2.34`.
+- LiteLLM is not a direct dependency of the core examples. If an optional integration brings it transitively, use the lockfile and current upstream constraints rather than carrying a stale direct pin for the March 2026 1.82.7/1.82.8 incident.
+- Private-index dependencies must never block the default install or credential-free CI.
+
+## Validation performed for this baseline
+
+- `uv lock`: passed; lockfile now resolves ADK 2.15.1 and Google Gen AI SDK 2.34.0.
+- `uv sync --locked`: passed for the default environment.
+- `uv sync --locked --extra a2a`: passed; A2A imports passed.
+- `uv sync --locked --extra mcp`: passed; MCP and core ADK imports passed.
+- `uv sync --locked --extra agent-platform`: passed; `google.cloud.aiplatform` and Agent Platform package imports passed.
+- `python -m compileall` over the maintained Python sample folders: passed.
+- `uv lock --check`: passed.
+- Live model calls and cloud deployment were not run; no API credentials were used.
+
+The host used for this validation had Python 3.12.7 selected by uv. Multi-version CI coverage is part of ADK-02. The host's Go 1.26.0 is below the current ADK Go README's 1.26.10 minimum, so Go build validation is deferred to ADK-15 with a compliant toolchain.

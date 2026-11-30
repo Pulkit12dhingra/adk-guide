@@ -14,26 +14,27 @@ A structured collection of runnable code examples extracted and adapted from the
 | 3 | [Announcing ADK for Go](https://developers.googleblog.com/announcing-the-agent-development-kit-for-go-build-powerful-ai-agents-with-your-favorite-languages/) | Nov 2025 | Go | `blog_03_adk_for_go/` |
 | 4 | [Building Agents with the ADK and the Interactions API](https://developers.googleblog.com/building-agents-with-the-adk-and-the-new-interactions-api/) | Dec 2025 | Python | `blog_04_interactions_api/` |
 | 5 | [Introducing ADK for TypeScript](https://developers.googleblog.com/introducing-agent-development-kit-for-typescript-build-ai-agents-with-the-power-of-a-code-first-approach/) | Dec 2025 | TypeScript | `blog_05_adk_for_typescript/` |
-| 6 | [ADK Python 2.0 Alpha: Graph-Based Workflows](https://google.github.io/adk-docs/) | Mar 2026 | Python | `blog_06_python_2_alpha_graph_workflows/` |
+| 6 | [ADK Python 2.0 Graph-Based Workflows](https://google.github.io/adk-docs/) | Mar 2026 (early preview) | Python | `blog_06_python_2_alpha_graph_workflows/` |
 
 ---
 
 ## Quick Setup
 
+The Python project uses a committed `uv.lock` and a current ADK 2.x baseline. Install only the dependencies required for the example you want to run:
+
 ```bash
-# Python blogs (1, 2, 4, 6)
-pip install google-adk google-cloud-aiplatform
-export GOOGLE_API_KEY="your-gemini-api-key"
+cd adk-guide
+uv sync                         # Core Python ADK examples
+uv sync --extra mcp             # Blog 01 MCP tool example
+uv sync --extra a2a             # A2A example in Blog 04
+uv sync --extra agent-platform  # Optional Agent Platform deployment example
 
-# Go blog (3)
-go get google.golang.org/adk
-export GOOGLE_API_KEY="your-gemini-api-key"
-
-# TypeScript blog (5)
-cd blog_05_adk_for_typescript
-npm install
 export GOOGLE_API_KEY="your-gemini-api-key"
 ```
+
+The Blog 04 Interactions API examples are being migrated from the unsupported legacy `google-generativeai` client to the current `google-genai` client. The private `interactions-api-transport` integration is not part of the default installation. See [the compatibility and migration matrix](docs/compatibility-matrix.md) and [example-by-example status](docs/example-compatibility.md) before running those examples.
+
+Go, TypeScript and Java examples have independent SDK/toolchain requirements. Their version upgrades and reproducible build instructions are tracked separately; see the compatibility matrix.
 
 ---
 
@@ -72,7 +73,7 @@ export GOOGLE_API_KEY="your-gemini-api-key"
 - Multi-agent coordinator system
 - Streaming agent with dev UI
 
-### Blog 6 — Python 2.0 Alpha: Graph Workflows (March 2026)
+### Blog 6 — Python 2.0 Graph Workflows (March 2026 early preview)
 - Loop agent (iterative refinement)
 - Conditional routing / triage
 - Human-in-the-loop with tool confirmation
@@ -98,6 +99,4 @@ export GOOGLE_API_KEY="your-gemini-api-key"
 
 ---
 
-⚠️ **Security Note (March 2026):** Unauthorized code was found in LiteLLM 1.82.7–1.82.8.
-If you use ADK with `eval` or `extensions` extras, run: `pip install litellm!=1.82.7,!=1.82.8`
-and rotate all secrets.
+**Dependency note:** LiteLLM is not a direct dependency of the core examples. Optional integrations may bring it in transitively; use the committed lockfile and current upstream dependency constraints rather than manually installing an old version. See [the compatibility matrix](docs/compatibility-matrix.md) for the dependency policy and migration notes.
