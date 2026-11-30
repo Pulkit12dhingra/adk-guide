@@ -38,6 +38,21 @@ Go, TypeScript and Java examples have independent SDK/toolchain requirements. Th
 
 ---
 
+## Current ADK 2.x examples
+
+The maintained, credential-gated examples are being added separately from the historical blog snapshots:
+
+| Pattern | Example | Notes |
+|---|---|---|
+| Single agent and Runner | `examples/fundamentals/agent_basics.py` | Current `Agent` API and in-memory session |
+| Function tools | `examples/tools/function_tools.py` | Validated deterministic tools; weather data is fixture-only |
+| Structured output | `examples/structured_output/structured_output_agent.py` | Pydantic output schema for support triage |
+| Core tests | `tests/test_core_examples.py` | Offline tests; no model calls |
+
+See [Core Agent Patterns](docs/core-agent-patterns.md) for design details and run instructions. See [the example catalogue](examples/README.md) for compatibility status of all samples.
+
+---
+
 ## What Each Blog Covers
 
 ### Blog 1 — Initial Launch (April 2025)

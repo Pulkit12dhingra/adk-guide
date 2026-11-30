@@ -22,4 +22,8 @@ uv run --no-sync python scripts/validate_examples.py
 
 The validator checks duplicate IDs, allowed language/status/validation values, path containment and existence, environment-variable declarations against `.env.example`, runnable/blocked command consistency and Python syntax. It deliberately does not execute samples, start subprocesses, connect to external services or call models.
 
-When adding an example, update this manifest in the same PR and add a test/validation path appropriate to the language. Never mark a sample `ready` solely because it compiles or imports.
+## New ADK 2.x examples
+
+The `fundamentals/`, `tools/` and `structured_output/` folders contain current Python examples using `Agent`, `FunctionTool` and Pydantic-backed `output_schema`. Tool implementations are deterministic and independently testable. The weather function uses fixtures only; it is not a live weather API.
+
+When adding an example, update this manifest in the same PR and add a test/validation path appropriate to the language. Never mark a sample ready solely because it compiles or imports.
