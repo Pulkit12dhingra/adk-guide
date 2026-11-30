@@ -40,3 +40,5 @@ The repository-level `evaluation/` package and `scripts/evaluate_agents.py` prov
 When adding an example, update this manifest in the same PR and add a test/validation path appropriate to the language. Never mark a sample ready solely because it compiles or imports.
 
 The `observability/` folder demonstrates ADK plugin callbacks, metadata-only structured events, explicit token-cost estimation and ADK OpenTelemetry spans stored locally in SQLite. Prompt/tool content capture is disabled. The model-backed agent requires credentials; the tests and notebook are offline. See [the observability guide](../docs/observability.md) and [notebook](../notebook_examples/10_observability.ipynb).
+
+The reference_project folder composes local RAG, host-enforced security, metadata-only observability and approval-gated report export into a single research/evidence assistant. The offline path is deterministic and credential free; the optional ADK agent is model-backed. See the project guide, architecture and notebook.

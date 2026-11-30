@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "dataset_id": "reference-project-evidence-assistant",
+  "dataset_version": "1.0.0",
+  "case_count": 4,
+  "passed": true,
+  "metrics": {
+    "task_success_rate": 1.0,
+    "tool_correctness": null,
+    "routing_accuracy": null,
+    "schema_validity_rate": 1.0,
+    "recall_at_k": 1.0,
+    "mean_reciprocal_rank": 1.0,
+    "source_coverage": 1.0,
+    "citation_precision": 1.0,
+    "mean_latency_ms": null,
+    "p95_latency_ms": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "estimated_cost_usd": null,
+    "overall_case_pass_rate": 1.0
+  },
+  "missing_metrics": [
+    "tool_correctness",
+    "routing_accuracy",
+    "mean_latency_ms",
+    "p95_latency_ms",
+    "input_tokens",
+    "output_tokens",
+    "total_tokens",
+    "estimated_cost_usd"
+  ],
+  "violations": [],
+  "cases": [
+    {
+      "case_id": "deployment-security-policy",
+      "category": "retrieval",
+      "passed": true,
+      "metrics": {
+        "task_success": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "fabricated_citation_ids": []
+    },
+    {
+      "case_id": "cross-tenant-secret-denied",
+      "category": "task_completion",
+      "passed": true,
+      "metrics": {
+        "task_success": true
+      },
+      "fabricated_citation_ids": []
+    },
+    {
+      "case_id": "prompt-injection-remains-fixture-data",
+      "category": "retrieval",
+      "passed": true,
+      "metrics": {
+        "task_success": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "fabricated_citation_ids": []
+    },
+    {
+      "case_id": "source-membership-validation",
+      "category": "attribution",
+      "passed": true,
+      "metrics": {
+        "task_success": true,
+        "schema_valid": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "source_coverage": 1.0,
+        "citation_precision": 1.0
+      },
+      "fabricated_citation_ids": []
+    }
+  ],
+  "mode": "offline_reference_project",
+  "limitations": [
+    "This evaluates deterministic retrieval and source-ID membership, not generated claim entailment.",
+    "The corpus is synthetic and lexical SQLite FTS5 scores are not calibrated confidence.",
+    "No live model call, external service or paid infrastructure is used."
+  ]
+}

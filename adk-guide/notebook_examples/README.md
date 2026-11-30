@@ -22,3 +22,4 @@ Do not put API keys, customer data or private documents in committed notebooks. 
 The notebook intentionally uses lexical FTS5 retrieval rather than an embedding/vector database. It is a low-cost, reproducible baseline for understanding the RAG data path before adding a semantic retriever.
 
 - `10_observability.ipynb` — metadata-only ADK plugin events, explicit model pricing, local SQLite parent/child spans and exporter-failure handling.
+- 12_reference_project.ipynb — end-to-end local research flow, tenant isolation, evidence provenance and approval-gated export.

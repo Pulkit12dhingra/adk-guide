@@ -121,3 +121,13 @@ This inventory separates syntax/import validation from behavioural validation. A
 | `examples/observability/tracing.py` | Current and offline-tested | Uses ADK's SQLite span exporter with parent/child trace correlation and a failure-contained wrapper. | Use a managed exporter in production if operational needs justify it. |
 | `examples/observability/agent.py` | Current optional model-backed example | ADK `Runner` uses `TelemetryConfig(NO_CONTENT)` and local SQLite/JSONL output. No live model call is part of CI. | Validate provider-specific token and cost reporting in the consuming environment. |
 | `notebook_examples/10_observability.ipynb` | Current optional notebook | Offline simulated usage, local parent/child spans, privacy and exporter failure checks. | Keep notebook and callback schema aligned. |
+
+
+### End-to-end reference project
+
+| Component | Current classification | Evidence / limitation | Planned action |
+|---|---|---|---|
+| examples/reference_project/research.py | Current offline-tested orchestration | Deterministic bounded query planning, tenant-scoped FTS5 retrieval, fixed tool allow-list, provenance ledger, cooperative cancellation and metadata-only events. | Evaluate retrieval relevance on representative domain corpora before tuning ranking thresholds. |
+| examples/reference_project/agent.py | Optional model-backed ADK integration | Host-scoped read-only retrieval tool, bounded tool calls, ADK session, 45-second default deadline, metadata-only plugin events and local SQLite traces. No live provider call in CI. | Add provider-specific live evaluation only as an explicit opt-in with a budget and test corpus. |
+| examples/reference_project/architecture.md | Current architecture and trust-boundary guide | Documents identity boundaries, untrusted evidence, approval-gated export and failure handling. | Revisit when durable approval/session backends are introduced. |
+| notebook_examples/12_reference_project.ipynb | Current offline notebook | Synthetic fixture corpus, evidence retrieval, cross-tenant isolation and denied export path. | Keep notebook aligned with deterministic pipeline tests. |
