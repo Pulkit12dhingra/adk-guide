@@ -44,6 +44,14 @@ This inventory separates syntax/import validation from behavioural validation. A
 | MCP protocol examples | Current optional integration | MCP SDK 2.3.0; `MCPServer`, `McpToolset`, stdio and Streamable HTTP. | Local stdio handshake, tool discovery and tool invocation tests run in the optional protocol CI job. |
 | A2A protocol examples | Current optional integration | A2A SDK 1.3.1; `to_a2a` server and `RemoteA2aAgent(use_legacy=False)` client with the current integration extension. | Agent Card endpoint, protocol version and client integration configuration are tested locally; model-backed remote conversations are not run in CI. |
 
+### Security guardrails
+
+| Component | Current classification | Evidence / limitation | Planned action |
+|---|---|---|---|
+| `examples/security/guardrails.py` | Current and offline-tested | Fixed tool allow-list, role and tenant context, argument schema, one-time argument-bound approval, input/output/call/loop bounds, audit pseudonymization and common-secret redaction. | Extend the synthetic red-team corpus as additional tool classes are introduced. |
+| `examples/security/secure_agent.py` | Current optional model-backed example | ADK 2.x agent exposes one read-only `FunctionTool`; trusted session mapping supplies tenant and role. No live model call is part of CI. | Validate host-specific authentication, data-layer ACLs and approval UI in consuming applications. |
+| `notebook_examples/09_security_guardrails.ipynb` | Current optional notebook | Offline walkthrough of allow-list, injection, approval, redaction and ADK tool-schema boundaries. | Keep notebook and test coverage aligned. |
+
 ### Resilience and long-running workflows
 
 | Component | Current classification | Evidence / limitation | Planned action |
@@ -60,7 +68,6 @@ This inventory separates syntax/import validation from behavioural validation. A
 |---|---|---|---|
 | `evaluation/runner.py` and `scripts/evaluate_agents.py` | Current and offline-tested | Versioned datasets, deterministic mock outputs, tool/routing/schema/task metrics, retrieval recall/MRR, source coverage, citation precision, latency/tokens/cost, threshold comparison and explicit live-adapter budget gate. | Add domain-specific datasets and provider adapters only with explicit cost controls. |
 | `evaluation/baselines/adk_core_v1.json` | Versioned regression baseline | Committed machine-readable output for the five-case core dataset. | Update only with a dataset version change and reviewed rationale. |
-| `scripts/evaluate_agents.py` | Current offline regression CLI | Runs deterministic mock datasets and threshold-based baseline comparisons. | Add domain-specific datasets as new examples are added. |
 | `notebook_examples/08_agent_evaluation.ipynb` | Current optional notebook | Runs deterministic metrics and fabricated-citation regression without provider calls. | Keep notebook and CLI outputs aligned. |
 
 ### Grounded RAG examples
