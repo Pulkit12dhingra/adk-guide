@@ -64,13 +64,18 @@
       "status": "optional",
       "prerequisites": [
         "Python >=3.11",
-        "uv sync --locked --extra mcp",
-        "A compatible local MCP server"
+        "uv sync --locked --group dev --extra mcp",
+        "A local workspace directory",
+        "Google Gen AI API key or Vertex AI credentials"
       ],
       "environment": [
-        "GOOGLE_API_KEY"
+        "MCP_WORKSPACE",
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL",
+        "MCP_ACCESS_TOKEN"
       ],
-      "run": "uv sync --locked --extra mcp && uv run python blog_01_initial_launch_multi_agent/05_mcp_tool_agent.py",
+      "run": "uv sync --locked --group dev --extra mcp && MCP_WORKSPACE=./workspace PYTHONPATH=. uv run python blog_01_initial_launch_multi_agent/05_mcp_tool_agent.py",
       "validation": "python_compile"
     },
     {
@@ -543,6 +548,79 @@
       ],
       "environment": [],
       "run": "uv run python examples/memory/sqlite_memory.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-mcp-filesystem-server",
+      "path": "examples/integrations/mcp/filesystem_server.py",
+      "language": "python",
+      "status": "optional",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev --extra mcp",
+        "MCP Python SDK 2.x"
+      ],
+      "environment": [
+        "MCP_WORKSPACE"
+      ],
+      "run": "MCP_WORKSPACE=./workspace uv run --extra mcp python examples/integrations/mcp/filesystem_server.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-mcp-filesystem-client",
+      "path": "examples/integrations/mcp/client_agent.py",
+      "language": "python",
+      "status": "optional",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev --extra mcp",
+        "Local workspace directory",
+        "Google Gen AI API key or Vertex AI credentials"
+      ],
+      "environment": [
+        "MCP_WORKSPACE",
+        "MCP_ACCESS_TOKEN",
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL"
+      ],
+      "run": "uv run python examples/integrations/mcp/client_agent.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-a2a-server",
+      "path": "examples/integrations/a2a/server_agent.py",
+      "language": "python",
+      "status": "optional",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev --extra a2a",
+        "Google Gen AI API key or Vertex AI credentials"
+      ],
+      "environment": [
+        "ADK_MODEL"
+      ],
+      "run": "uv run python examples/integrations/a2a/server_agent.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-a2a-client",
+      "path": "examples/integrations/a2a/client_agent.py",
+      "language": "python",
+      "status": "optional",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev --extra a2a",
+        "A2A server and Agent Card URL",
+        "Google Gen AI API key or Vertex AI credentials"
+      ],
+      "environment": [
+        "A2A_AGENT_CARD_URL",
+        "ADK_MODEL",
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI"
+      ],
+      "run": "uv run python examples/integrations/a2a/client_agent.py",
       "validation": "python_compile"
     }
   ]

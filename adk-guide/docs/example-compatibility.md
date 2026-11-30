@@ -13,7 +13,7 @@ This inventory separates syntax/import validation from behavioural validation. A
 | Blog 01 `02_custom_tool_agent.py` | Candidate current | Core tool/agent imports are available; syntax compilation passes. | Validate tool schema, error handling and output behaviour in ADK-03. |
 | Blog 01 `03_multi_agent_system.py` | Needs behavioural validation | Uses `LlmAgent` and sub-agent composition; syntax compilation passes. | Test current delegation and handoff semantics in ADK-03/04. |
 | Blog 01 `04_streaming_agent.py` | Needs behavioural validation | Core streaming imports are available; syntax compilation passes. | Test current event and streaming semantics in ADK-03/08. |
-| Blog 01 `05_mcp_tool_agent.py` | Optional integration | MCP imports pass with `uv sync --extra mcp`; MCP is intentionally not a base dependency. | Add protocol failure tests and setup guidance in ADK-06. |
+| Blog 01 `05_mcp_tool_agent.py` | Migrated to MCP 2.x | Delegates to a workspace-confined read-only `MCPServer` and current `McpToolset` client. | Local stdio handshake and tool invocation tests in `tests/test_mcp_a2a_integrations.py`. |
 | Blog 02 `01_sequential_agent_pipeline.py` | Migrated to ADK 2.x Workflow | Uses three `Agent(mode="single_turn")` nodes in a `Workflow` sequence; no template workflow agent. | Add model-mocked behavioural tests and validate state hand-off in ADK-04/08. |
 | Blog 02 `02_parallel_agent_research.py` | Migrated to ADK 2.x Workflow | Three single-turn agents fan out in parallel, join at a `JoinNode`, then synthesize. | Add model-mocked behavioural tests and branch failure coverage in ADK-04/08. |
 | Blog 02 `03_deploy_to_agent_engine.py` | Optional cloud integration; migration review required | `vertexai` and `vertexai.preview.reasoning_engines` imports resolve with `--extra agent-platform`; `AdkApp` and `ReasoningEngine` symbols exist. No deployment was attempted. | Validate the remote requirements and current deployment lifecycle in ADK-13. |
@@ -29,11 +29,20 @@ This inventory separates syntax/import validation from behavioural validation. A
 | Blog 06 `04_graph_workflow.py` | Migrated to a real graph workflow | Uses three parallel function nodes, `JoinNode` and a final aggregation node. | Offline fan-out/fan-in execution tests in `tests/test_workflow_patterns.py`. |
 | Blog 06 `05_custom_orchestrator.py` | Migrated to graph-based routing | Replaces a custom `BaseAgent` execution override with a `Workflow` conditional router. | Offline route selection tests in `tests/test_workflow_patterns.py`. |
 
-| Current session/state examples | Status | Evidence / limitation | Planned action |
+### Session and memory examples
+
+| Example group | Current classification | Evidence / limitation | Planned action |
 |---|---|---|---|
 | `examples/sessions/state_scopes.py` | Current and offline-tested | Demonstrates session, `user:`, `app:` and `temp:` scopes using event state deltas. | Extend coverage for schemas and multi-user concurrency in ADK-05/08. |
 | `examples/sessions/persistent_sessions.py` | Current optional integration | Uses `DatabaseSessionService` with the official `db` extra and SQLite; tested across service recreation. | Production database lifecycle, migration and concurrency guidance in ADK-13. |
-| `examples/memory/sqlite_memory.py` | Current local memory example | Uses `SqliteMemoryService`; explicit ingestion and keyword/full-text retrieval. It does not provide semantic vector search or individual memory deletion. | Evaluate managed/vector memory options in ADK-07/13 and deletion-capable backends in ADK-10. |
+| `examples/memory/sqlite_memory.py` | Current local memory example | Uses `SqliteMemoryService`; explicit ingestion and keyword/full-text retrieval. It does not provide semantic vector search or individual memory deletion. | Evaluate managed/vector memory options in future memory/RAG work and deletion-capable backends in the security/privacy workstream. |
+
+### Protocol integration examples
+
+| Example group | Current classification | Evidence / limitation | Planned action |
+|---|---|---|---|
+| MCP protocol examples | Current optional integration | MCP SDK 2.3.0; `MCPServer`, `McpToolset`, stdio and Streamable HTTP. | Local stdio handshake, tool discovery and tool invocation tests run in the optional protocol CI job. |
+| A2A protocol examples | Current optional integration | A2A SDK 1.3.1; `to_a2a` server and `RemoteA2aAgent(use_legacy=False)` client with the current integration extension. | Agent Card endpoint, protocol version and client integration configuration are tested locally; model-backed remote conversations are not run in CI. |
 
 ## Other languages
 

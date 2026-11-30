@@ -40,7 +40,7 @@ Go, TypeScript and Java examples have independent SDK/toolchain requirements. Th
 
 ## Current ADK 2.x examples
 
-The maintained, credential-gated examples are being added separately from the historical blog snapshots:
+The maintained Python examples live separately from the historical blog snapshots and use the current ADK 2.x baseline:
 
 | Pattern | Example | Notes |
 |---|---|---|
@@ -69,6 +69,26 @@ uv run python examples/workflows/workflow_patterns.py
 ```
 
 See [Workflow Graph Patterns](docs/workflow-graphs.md) for graph validation, joins, routing and migration notes.
+
+---
+
+## MCP and A2A integrations
+
+| Protocol | Example | Notes |
+|---|---|---|
+| MCP 2.x local stdio | `examples/integrations/mcp/client_agent.py` | Read-only filesystem server, workspace confinement and tool allow-list |
+| MCP 2.x remote HTTP | `build_remote_mcp_toolset()` in the same module | Streamable HTTP, HTTPS-only and runtime bearer-token provider |
+| A2A 1.x server | `examples/integrations/a2a/server_agent.py` | Exposes an ADK agent and Agent Card |
+| A2A 1.x client | `examples/integrations/a2a/client_agent.py` | Uses `RemoteA2aAgent` with `use_legacy=False` |
+
+Install and test the optional integrations:
+
+```bash
+uv sync --locked --group dev --extra mcp --extra a2a
+uv run --no-sync python -m pytest tests/test_mcp_a2a_integrations.py -q
+```
+
+See [MCP and A2A Integrations](docs/protocol-integrations.md) for security boundaries and local run instructions.
 
 ---
 
@@ -147,7 +167,8 @@ Install `uv sync --locked --group dev --extra db` before running the persistent-
 | `Context.route` | Selects a conditional outgoing workflow edge |
 | `BaseAgent` | Base class for custom agent lifecycle/execution primitives |
 | `FunctionTool` | Wraps any function as an agent tool |
-| `MCPToolset` | Connects to MCP servers for external tools |
+| `McpToolset` | Connects to MCP servers for external tools |
+| `RemoteA2aAgent` | Calls a remote agent through the A2A protocol |
 | `Runner` | Executes agents and manages the event loop |
 | `InMemorySessionService` | Local session management (dev/testing) |
 | Session state | Shared key-value store for inter-agent data |
