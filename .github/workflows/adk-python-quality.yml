@@ -59,3 +59,30 @@ jobs:
 
       - name: Run pre-commit checks
         run: uv run --no-sync pre-commit run --config ../.pre-commit-config.yaml --all-files
+
+  database-session:
+    name: Optional database session persistence
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: adk-guide
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: adk-guide/uv.lock
+
+      - name: Install database optional extra
+        run: uv sync --locked --group dev --extra db
+
+      - name: Test durable SQLite session persistence
+        run: uv run --no-sync python -m pytest tests/test_sessions_and_memory.py::test_database_session_survives_service_recreation -q

@@ -26,4 +26,6 @@ The validator checks duplicate IDs, allowed language/status/validation values, p
 
 The `fundamentals/`, `tools/` and `structured_output/` folders contain current Python examples using `Agent`, `FunctionTool` and Pydantic-backed `output_schema`. Tool implementations are deterministic and independently testable. The weather function uses fixtures only; it is not a live weather API.
 
+The `sessions/` and `memory/` folders demonstrate scoped state, persistent sessions and SQLite-backed memory. Persistent SQLAlchemy sessions require `uv sync --locked --group dev --extra db`; SQLite memory uses the core dependency. The SQLite memory implementation currently does not support individual memory deletion.
+
 When adding an example, update this manifest in the same PR and add a test/validation path appropriate to the language. Never mark a sample ready solely because it compiles or imports.
