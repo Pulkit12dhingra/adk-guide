@@ -28,6 +28,10 @@ The Go Blog 03 examples now target ADK Go v2.8.0 and Go 1.26.10+. They cover Goo
 
 The TypeScript Blog 05 examples target ADK/devtools 2.5.0. Run cd blog_05_adk_for_typescript && npm ci && npm run typecheck && npm run build for credential-free validation. Model-backed execution remains optional.
 
+## Java example
+
+The Java Blog 02 sample is a standalone Maven project using ADK Java 1.15.0 and a Java 17 compiler target. No global Maven installation is needed: run cd blog_02_python_v1_java_google_io && ./mvnw -B clean verify. Its deterministic tests do not need a model key; set GOOGLE_API_KEY only when running the agent. See the Java example guide (../blog_02_python_v1_java_google_io/README.md).
+
 ## New ADK 2.x examples
 
 The `fundamentals/`, `tools/` and `structured_output/` folders contain current Python examples using `Agent`, `FunctionTool` and Pydantic-backed `output_schema`. Tool implementations are deterministic and independently testable. The weather function uses fixtures only; it is not a live weather API.
