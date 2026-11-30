@@ -28,4 +28,6 @@ The `fundamentals/`, `tools/` and `structured_output/` folders contain current P
 
 The `sessions/` and `memory/` folders demonstrate scoped state, persistent sessions and SQLite-backed memory. Persistent SQLAlchemy sessions require `uv sync --locked --group dev --extra db`; SQLite memory uses the core dependency. The SQLite memory implementation currently does not support individual memory deletion.
 
+The `rag/` folder demonstrates a local SQLite FTS5 retrieval pipeline with deterministic chunking, mandatory tenant filters, metadata/freshness filters, BM25 ranking, stable source IDs, deletion and a retrieval-only ADK agent. It requires no embedding model or hosted vector database. See [the RAG examples guide](rag/README.md) and [the step-by-step notebook](../notebook_examples/07_grounded_rag.ipynb). Run `uv run python -m examples.rag.ingest_fixtures` for offline ingestion and `uv run python -m scripts.evaluate_rag` for the deterministic Recall@k/MRR fixture benchmark; the model-backed agent requires provider credentials.
+
 When adding an example, update this manifest in the same PR and add a test/validation path appropriate to the language. Never mark a sample ready solely because it compiles or imports.

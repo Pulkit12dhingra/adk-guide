@@ -44,6 +44,16 @@ This inventory separates syntax/import validation from behavioural validation. A
 | MCP protocol examples | Current optional integration | MCP SDK 2.3.0; `MCPServer`, `McpToolset`, stdio and Streamable HTTP. | Local stdio handshake, tool discovery and tool invocation tests run in the optional protocol CI job. |
 | A2A protocol examples | Current optional integration | A2A SDK 1.3.1; `to_a2a` server and `RemoteA2aAgent(use_legacy=False)` client with the current integration extension. | Agent Card endpoint, protocol version and client integration configuration are tested locally; model-backed remote conversations are not run in CI. |
 
+### Grounded RAG examples
+
+| Example | Current classification | Evidence / limitation | Planned action |
+|---|---|---|---|
+| `examples/rag/ingest_fixtures.py` | Current and offline-tested | Idempotently ingests synthetic source documents into SQLite FTS5. | Expand fixtures and ingestion validation with future data-source connectors. |
+| `examples/rag/local_rag.py` | Current and offline-tested | Tenant-scoped lexical retrieval, metadata filters, BM25 ranking, source IDs, citation membership and document deletion. | Add a semantic retriever behind the same interface only with a retrieval benchmark. |
+| `examples/rag/rag_agent.py` | Current optional model-backed example | One fixed read-only retrieval tool; tenant is bound by application code; validates returned citation IDs. | Add groundedness/faithfulness evaluation and production auth in later work. |
+| `scripts/evaluate_rag.py` | Current offline evaluation script | Reports document-level Recall@k and MRR against a small labelled synthetic fixture set. | Expand and independently review the evaluation corpus before drawing quality conclusions. |
+| `notebook_examples/07_grounded_rag.ipynb` | Current optional notebook | Executes end-to-end offline with temporary SQLite data. | Add notebooks for other major patterns as those features are completed. |
+
 ## Other languages
 
 | Example group | Current classification | Evidence / issue | Planned action |

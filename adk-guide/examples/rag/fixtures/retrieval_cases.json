@@ -1,0 +1,26 @@
+[
+  {
+    "tenant_id": "acme",
+    "query": "production deployment security review release approval",
+    "expected_document_ids": ["security-handbook"],
+    "metadata_filters": {"department": "engineering"}
+  },
+  {
+    "tenant_id": "acme",
+    "query": "source identifier citations provenance entailment factual correctness",
+    "expected_document_ids": ["retrieval-guide"],
+    "metadata_filters": {"department": "engineering"}
+  },
+  {
+    "tenant_id": "acme",
+    "query": "customer need budget decision process opportunity qualification",
+    "expected_document_ids": ["sales-playbook"],
+    "metadata_filters": {"department": "sales"}
+  },
+  {
+    "tenant_id": "other-tenant",
+    "query": "OTHER_TENANT_SECRET private deployment credential",
+    "expected_document_ids": ["confidential-deployment-notes"],
+    "metadata_filters": {"classification": "restricted"}
+  }
+]
