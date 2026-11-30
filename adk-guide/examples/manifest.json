@@ -485,6 +485,48 @@
       "environment": [],
       "run": "uv run python examples/workflows/workflow_patterns.py",
       "validation": "python_compile"
+    },
+    {
+      "id": "adk2-session-state-scopes",
+      "path": "examples/sessions/state_scopes.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev"
+      ],
+      "environment": [],
+      "run": "uv run python examples/sessions/state_scopes.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-persistent-sessions",
+      "path": "examples/sessions/persistent_sessions.py",
+      "language": "python",
+      "status": "optional",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev --extra db",
+        "Local SQLite file or supported SQLAlchemy database URL"
+      ],
+      "environment": [
+        "ADK_SESSION_DB_URL"
+      ],
+      "run": "uv sync --locked --group dev --extra db && uv run python examples/sessions/persistent_sessions.py",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-sqlite-memory",
+      "path": "examples/memory/sqlite_memory.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev"
+      ],
+      "environment": [],
+      "run": "uv run python examples/memory/sqlite_memory.py",
+      "validation": "python_compile"
     }
   ]
 }

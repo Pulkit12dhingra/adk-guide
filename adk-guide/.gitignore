@@ -38,3 +38,8 @@ target/
 
 # Go
 vendor/
+
+# Local ADK databases and generated session/memory stores
+data/*.db
+data/*.sqlite
+data/*.sqlite3

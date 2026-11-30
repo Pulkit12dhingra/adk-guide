@@ -12,6 +12,7 @@
 | Google Gen AI SDK | `google-genai>=2.34,<3.0` | Directly used by examples; ADK 2.15.1 requires the 2.34 line. The upper bound avoids the documented Gen AI SDK 3.x breaking changes. |
 | A2A | `uv sync --extra a2a` | Uses the official ADK A2A extra, not a separate unbounded direct dependency. |
 | MCP | `uv sync --extra mcp` | MCP is an optional ADK extra and is not required by every example. |
+| Database sessions | `uv sync --extra db` | SQLAlchemy-backed `DatabaseSessionService` is optional; local in-memory and SQLite memory examples do not need this extra. |
 | Agent Platform | `uv sync --extra agent-platform` | Cloud/deployment dependencies remain optional and are not installed for local examples. |
 
 The repository is an example collection, not a distributable Python package. `tool.uv.package = false` prevents `uv sync` from trying to build a wheel for a project that has no Python package directory.
@@ -58,6 +59,7 @@ Reference: [Interactions API supported SDKs](https://docs.cloud.google.com/gemin
 - Core local examples install with `uv sync`.
 - A2A examples install with `uv sync --extra a2a`.
 - MCP examples install with `uv sync --extra mcp`.
+- SQLAlchemy-backed persistent sessions install with `uv sync --extra db`; this is intentionally excluded from the default install.
 - Agent Platform deployment examples install with `uv sync --extra agent-platform`.
 - Do not add `google-generativeai` or the old `google-cloud-aiplatform[agent_engines]` line alongside the ADK 2.15.1 baseline: their Google Gen AI dependency constraints conflict with `google-genai>=2.34`.
 - LiteLLM is not a direct dependency of the core examples. If an optional integration brings it transitively, use the lockfile and current upstream constraints rather than carrying a stale direct pin for the March 2026 1.82.7/1.82.8 incident.
