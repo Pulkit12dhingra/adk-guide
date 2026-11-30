@@ -853,6 +853,66 @@
       ],
       "run": "uv run python -m examples.observability.agent",
       "validation": "python_compile"
+    },
+    {
+      "id": "adk2-reference-project-research-cli",
+      "path": "examples/reference_project/cli.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev"
+      ],
+      "environment": [],
+      "run": "uv run python -m examples.reference_project.cli --question 'What checks are required before a production deployment is released?'",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-reference-project-agent",
+      "path": "examples/reference_project/agent.py",
+      "language": "python",
+      "status": "optional",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI API key or Vertex AI credentials"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL",
+        "ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS",
+        "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"
+      ],
+      "run": "Build the agent with a host-created SecurityContext; see examples/reference_project/README.md",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-reference-project-notebook",
+      "path": "notebook_examples/12_reference_project.ipynb",
+      "language": "python",
+      "status": "optional",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev --extra notebooks",
+        "JupyterLab"
+      ],
+      "environment": [],
+      "run": "uv run jupyter lab notebook_examples/12_reference_project.ipynb",
+      "validation": "deferred"
+    },
+    {
+      "id": "adk2-reference-project-core-pipeline",
+      "path": "examples/reference_project/research.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev"
+      ],
+      "environment": [],
+      "run": "uv run python -m pytest tests/test_reference_project.py -q",
+      "validation": "python_compile"
     }
   ]
 }

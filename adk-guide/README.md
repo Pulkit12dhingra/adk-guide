@@ -294,3 +294,16 @@ uv run --no-sync python -m pytest tests/test_observability.py -q
 ```
 
 The model-backed run requires credentials. Prompt and response content capture is explicitly disabled. Cost remains unknown unless you supply explicit per-model token rates; estimates are not invoices.
+
+## End-to-end research and evidence assistant
+
+The flagship reference project composes local SQLite FTS5 retrieval with host-enforced security boundaries, metadata-only observability, bounded execution and optional one-time-approved report export. Its offline path returns a provenance-preserving evidence ledger from synthetic fixtures; it does not claim that source membership proves a generated claim.
+
+- Project guide: [Research and Evidence Assistant](examples/reference_project/README.md)
+- Architecture and trust boundaries: [Reference project architecture](examples/reference_project/architecture.md)
+- Offline CLI: [examples/reference_project/cli.py](examples/reference_project/cli.py)
+- Optional model-backed ADK agent: [examples/reference_project/agent.py](examples/reference_project/agent.py)
+- Notebook: [notebook_examples/12_reference_project.ipynb](notebook_examples/12_reference_project.ipynb)
+- Deterministic evaluation: [scripts/evaluate_reference_project.py](scripts/evaluate_reference_project.py)
+
+The offline demonstration requires no API key, hosted database, VM or paid service. The optional synthesis agent requires model credentials and must be evaluated separately.
