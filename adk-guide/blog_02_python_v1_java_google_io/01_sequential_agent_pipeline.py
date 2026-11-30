@@ -12,12 +12,12 @@ Pipeline: Researcher → Summariser → Report Writer
 """
 
 import asyncio
+
 from google.adk.agents import LlmAgent, SequentialAgent
-from google.adk.tools import google_search
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
+from google.adk.tools import google_search
 from google.genai import types
-
 
 # ── Step 1: Research Agent ────────────────────────────────────────────────────
 researcher = LlmAgent(
@@ -30,7 +30,7 @@ researcher = LlmAgent(
     ),
     description="Searches the web and collects raw research notes.",
     tools=[google_search],
-    output_key="research_notes",   # saves output to session state
+    output_key="research_notes",  # saves output to session state
 )
 
 
@@ -74,9 +74,7 @@ research_pipeline = SequentialAgent(
 # ── Run the pipeline ──────────────────────────────────────────────────────────
 async def main():
     session_service = InMemorySessionService()
-    session = await session_service.create_session(
-        app_name="pipeline_app", user_id="user_01"
-    )
+    session = await session_service.create_session(app_name="pipeline_app", user_id="user_01")
     runner = Runner(
         agent=research_pipeline,
         app_name="pipeline_app",
@@ -90,9 +88,7 @@ async def main():
     async for event in runner.run_async(
         user_id="user_01",
         session_id=session.id,
-        new_message=types.Content(
-            role="user", parts=[types.Part(text=topic)]
-        ),
+        new_message=types.Content(role="user", parts=[types.Part(text=topic)]),
     ):
         if event.is_final_response():
             print("=== Final Report ===")

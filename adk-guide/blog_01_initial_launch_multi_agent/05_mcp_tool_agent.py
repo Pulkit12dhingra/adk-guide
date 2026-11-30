@@ -10,10 +10,11 @@ pre-built integrations (file systems, databases, APIs, etc.).
 """
 
 import asyncio
+
 from google.adk.agents import Agent
-from google.adk.tools.mcp_tool.mcp_toolset import MCPToolset, StdioServerParameters
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
+from google.adk.tools.mcp_tool.mcp_toolset import MCPToolset, StdioServerParameters
 from google.genai import types
 
 
@@ -32,7 +33,7 @@ async def build_filesystem_agent():
             args=[
                 "-y",
                 "@modelcontextprotocol/server-filesystem",
-                "/tmp/agent-workspace",   # directory the agent can access
+                "/tmp/agent-workspace",  # directory the agent can access
             ],
         )
     )
@@ -60,7 +61,7 @@ async def build_remote_mcp_agent():
 
     tools, exit_stack = await MCPToolset.from_server(
         connection_params=SseServerParams(
-            url="http://localhost:8080/sse",   # replace with your MCP server URL
+            url="http://localhost:8080/sse",  # replace with your MCP server URL
         )
     )
 
@@ -82,9 +83,7 @@ async def main():
     agent, exit_stack = await build_filesystem_agent()
 
     session_service = InMemorySessionService()
-    session = await session_service.create_session(
-        app_name="mcp_app", user_id="user_01"
-    )
+    session = await session_service.create_session(app_name="mcp_app", user_id="user_01")
     runner = Runner(
         agent=agent,
         app_name="mcp_app",
@@ -97,14 +96,12 @@ async def main():
         async for event in runner.run_async(
             user_id="user_01",
             session_id=session.id,
-            new_message=types.Content(
-                role="user", parts=[types.Part(text=query)]
-            ),
+            new_message=types.Content(role="user", parts=[types.Part(text=query)]),
         ):
             if event.is_final_response():
                 print(f"Agent: {event.content.parts[0].text}")
     finally:
-        await exit_stack.aclose()   # always clean up MCP connections
+        await exit_stack.aclose()  # always clean up MCP connections
 
 
 if __name__ == "__main__":

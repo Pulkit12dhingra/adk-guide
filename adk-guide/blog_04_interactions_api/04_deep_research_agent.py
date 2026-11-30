@@ -12,12 +12,12 @@ Deep Research is Gemini's fully managed research agent that autonomously
 searches the web, synthesises information, and generates structured reports.
 """
 
-import os
 import asyncio
-from interactions_api_transport import InteractionsApiTransport
-from a2a.client import ClientFactory, ClientConfig
-import google.generativeai as genai
+import os
 
+import google.generativeai as genai
+from a2a.client import ClientConfig, ClientFactory
+from interactions_api_transport import InteractionsApiTransport
 
 genai.configure(api_key=os.environ["GOOGLE_API_KEY"])
 

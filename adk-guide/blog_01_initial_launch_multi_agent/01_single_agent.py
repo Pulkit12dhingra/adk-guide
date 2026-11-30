@@ -8,12 +8,12 @@ A minimal ADK agent that uses the built-in Google Search tool to answer question
 """
 
 import asyncio
+
 from google.adk.agents import Agent
-from google.adk.tools import google_search
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
+from google.adk.tools import google_search
 from google.genai import types
-
 
 # ── Define the agent ──────────────────────────────────────────────────────────
 root_agent = Agent(
