@@ -268,12 +268,12 @@
       "id": "blog06-human-in-the-loop",
       "path": "blog_06_python_2_alpha_graph_workflows/03_human_in_the_loop.py",
       "language": "python",
-      "status": "needs-migration",
+      "status": "partial",
       "prerequisites": [
         "Python >=3.11",
         "uv sync --locked --group dev",
         "Google Gen AI API key or Vertex AI credentials",
-        "A host client that handles and resolves ADK tool-confirmation requests; full resume integration is tracked in ADK-10"
+        "Host application must authenticate the approver, resolve the confirmation request and resume or reject the invocation; this sample does not implement that lifecycle"
       ],
       "environment": [
         "GOOGLE_API_KEY",
@@ -376,60 +376,68 @@
       "id": "typescript-basic-agent",
       "path": "blog_05_adk_for_typescript/01_basic_agent.ts",
       "language": "typescript",
-      "status": "needs-migration",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Node.js runtime supported by ADK TypeScript 2.x",
-        "Upgrade @google/adk and @google/genai in ADK-15"
+        "Node.js >=24.13.0",
+        "npm >=11.8.0",
+        "@google/adk and @google/adk-devtools 2.5.0 from the committed package-lock.json",
+        "GOOGLE_API_KEY only for model-backed execution"
       ],
       "environment": [
         "GOOGLE_API_KEY"
       ],
-      "run": "cd blog_05_adk_for_typescript && npm install && npm run build",
+      "run": "cd blog_05_adk_for_typescript && npx adk run 01_basic_agent.ts",
       "validation": "deferred"
     },
     {
       "id": "typescript-custom-tool-agent",
       "path": "blog_05_adk_for_typescript/02_custom_tool_agent.ts",
       "language": "typescript",
-      "status": "needs-migration",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Node.js runtime supported by ADK TypeScript 2.x",
-        "Upgrade @google/adk and @google/genai in ADK-15"
+        "Node.js >=24.13.0",
+        "npm >=11.8.0",
+        "@google/adk and @google/adk-devtools 2.5.0 from the committed package-lock.json",
+        "GOOGLE_API_KEY only for model-backed execution"
       ],
       "environment": [
         "GOOGLE_API_KEY"
       ],
-      "run": "cd blog_05_adk_for_typescript && npm install && npm run build",
+      "run": "cd blog_05_adk_for_typescript && npx adk run 02_custom_tool_agent.ts",
       "validation": "deferred"
     },
     {
       "id": "typescript-multi-agent-system",
       "path": "blog_05_adk_for_typescript/03_multi_agent_system.ts",
       "language": "typescript",
-      "status": "needs-migration",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Node.js runtime supported by ADK TypeScript 2.x",
-        "Upgrade @google/adk and @google/genai in ADK-15"
+        "Node.js >=24.13.0",
+        "npm >=11.8.0",
+        "@google/adk and @google/adk-devtools 2.5.0 from the committed package-lock.json",
+        "GOOGLE_API_KEY only for model-backed execution"
       ],
       "environment": [
         "GOOGLE_API_KEY"
       ],
-      "run": "cd blog_05_adk_for_typescript && npm install && npm run build",
+      "run": "cd blog_05_adk_for_typescript && npx adk run 03_multi_agent_system.ts",
       "validation": "deferred"
     },
     {
       "id": "typescript-streaming-agent",
       "path": "blog_05_adk_for_typescript/04_streaming_agent.ts",
       "language": "typescript",
-      "status": "needs-migration",
+      "status": "ready-for-behavioural-tests",
       "prerequisites": [
-        "Node.js runtime supported by ADK TypeScript 2.x",
-        "Upgrade @google/adk and @google/genai in ADK-15"
+        "Node.js >=24.13.0",
+        "npm >=11.8.0",
+        "@google/adk and @google/adk-devtools 2.5.0 from the committed package-lock.json",
+        "GOOGLE_API_KEY only for model-backed execution"
       ],
       "environment": [
         "GOOGLE_API_KEY"
       ],
-      "run": "cd blog_05_adk_for_typescript && npm install && npm run build",
+      "run": "cd blog_05_adk_for_typescript && npx adk run 04_streaming_agent.ts",
       "validation": "deferred"
     },
     {

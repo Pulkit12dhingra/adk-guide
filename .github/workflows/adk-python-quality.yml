@@ -4,12 +4,16 @@ on:
   pull_request:
     paths:
       - "adk-guide/**"
+      - "README.md"
+      - "CONTRIBUTING.md"
       - ".github/workflows/adk-python-quality.yml"
       - ".pre-commit-config.yaml"
   push:
     branches: [master]
     paths:
       - "adk-guide/**"
+      - "README.md"
+      - "CONTRIBUTING.md"
       - ".github/workflows/adk-python-quality.yml"
       - ".pre-commit-config.yaml"
 
@@ -53,6 +57,9 @@ jobs:
 
       - name: Validate example catalogue
         run: uv run --no-sync python scripts/validate_examples.py
+
+      - name: Validate local documentation links
+        run: uv run --no-sync python scripts/validate_docs.py
 
       - name: Run offline tests
         run: uv run --no-sync python -m pytest -q

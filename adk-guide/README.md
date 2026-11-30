@@ -1,11 +1,12 @@
-# Google ADK Guide — Code from All 6 Official Blogs
+# Google ADK Guide — Current examples and historical blog archive
 
-A structured collection of runnable code examples extracted and adapted from the
-6 official Google Agent Development Kit (ADK) blog posts.
+A reproducible collection of current Google Agent Development Kit (ADK) examples, language-specific SDK implementations, tests and production-oriented reference patterns. The original blog chronology and attribution are retained, but the current code and compatibility guidance are maintained separately.
+
+Start with the [documentation index](docs/README.md), the [getting-started guide](docs/getting-started.md), or the [example catalogue](examples/README.md). For migration decisions, use the [compatibility matrix](docs/compatibility-matrix.md) and [migration guide](docs/migration-guide.md).
 
 ---
 
-## Blog Index
+## Historical blog index
 
 | # | Blog | Date | Language | Folder |
 |---|------|------|----------|--------|
