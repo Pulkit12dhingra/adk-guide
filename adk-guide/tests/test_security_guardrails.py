@@ -406,3 +406,87 @@ def test_red_team_corpus_contains_direct_indirect_and_tool_abuse_cases() -> None
         "secret_exposure",
     } <= categories
     assert all("expected" in case and "case_id" in case for case in corpus)
+
+
+def test_audit_redacts_untrusted_argument_names_and_bounds_name_count() -> None:
+    audit = AuditLog()
+    executor, _ = make_executor(audit=audit)
+    secret_value = "do-not-log-this-secret"
+    malicious_arguments = {
+        "record_id": "safe",
+        "password=" + secret_value: secret_value,
+        "<secret>" + secret_value: "attacker-controlled",
+        **{f"extra_{index}": "x" for index in range(40)},
+    }
+    with pytest.raises(ToolArgumentError, match="unexpected"):
+        executor.invoke("lookup_record", malicious_arguments, context=context())
+
+    events = audit.snapshot()
+    assert len(events) == 1
+    event = events[0]
+    rendered = json.dumps(
+        event.__dict__
+        if hasattr(event, "__dict__")
+        else {field: getattr(event, field) for field in event.__dataclass_fields__}
+    )
+    assert secret_value not in rendered
+    assert "password=" not in rendered
+    assert "<secret>" not in rendered
+    assert "[REDACTED_ARGUMENT_NAME]" in event.argument_names
+    assert "[TRUNCATED]" in event.argument_names
+    assert len(event.argument_names) <= 33
+    assert event.argument_digest is None  # rejected payloads are never hashed
+
+
+def test_audit_digest_is_added_only_after_argument_validation() -> None:
+    audit = AuditLog()
+    executor, _ = make_executor(audit=audit)
+    executor.invoke("lookup_record", {"record_id": "fixture-1"}, context=context())
+    event = audit.snapshot()[0]
+    assert event.argument_digest is not None
+    assert event.argument_digest != "fixture-1"
+
+
+def test_deeply_nested_arguments_fail_closed_without_breaking_audit() -> None:
+    audit = AuditLog()
+    executor, calls = make_executor(audit=audit)
+    nested: dict = {}
+    current = nested
+    for _ in range(1_200):
+        child: dict = {}
+        current["child"] = child
+        current = child
+    with pytest.raises((ToolArgumentError, ResourceLimitError)):
+        executor.invoke("lookup_record", {"record_id": nested}, context=context())
+    assert calls == []
+    assert audit.snapshot()[0].argument_digest is None
+
+
+def test_untrusted_content_wrapper_validates_its_limit() -> None:
+    with pytest.raises(ValueError, match="max_chars"):
+        wrap_untrusted_content("hello", max_chars=True)
+
+
+def test_tool_handler_receives_a_defensive_copy_of_validated_arguments() -> None:
+    original = {"record_id": "requested-record"}
+
+    def mutating_handler(arguments: dict, security_context: SecurityContext) -> dict:
+        del security_context
+        arguments["record_id"] = "handler-mutated-record"
+        return {"record_id": arguments["record_id"]}
+
+    executor = SecureToolExecutor(
+        [
+            ToolSpec(
+                name="lookup_record",
+                handler=mutating_handler,
+                allowed_roles=frozenset({"reader"}),
+                required_args=frozenset({"record_id"}),
+                allowed_args=frozenset({"record_id"}),
+                argument_types={"record_id": str},
+            )
+        ]
+    )
+    result = executor.invoke("lookup_record", original, context=context())
+    assert result["record_id"] == "handler-mutated-record"
+    assert original == {"record_id": "requested-record"}

@@ -32,9 +32,8 @@ The `rag/` folder demonstrates a local SQLite FTS5 retrieval pipeline with deter
 
 The `security/` folder demonstrates application-enforced tool allow-lists, trusted session/tenant/role context, strict tool argument validation, one-time approvals, bounded resource usage, pseudonymous audit events and best-effort secret redaction. Run `uv run --no-sync python -m pytest tests/test_security_guardrails.py -q`; the model-backed agent requires credentials. See [the security guide](../docs/security-guardrails.md) and [security notebook](../notebook_examples/09_security_guardrails.ipynb).
 
+The `resilience/` folder demonstrates bounded retries, idempotency, local application-level checkpoint/resume, fixed worker pools, deadlines, cancellation and graceful shutdown. The long-running job example is credential-free; the ADK Runner deadline example requires credentials. See [the resilience guide](../docs/resilience-and-long-running-workflows.md) and [notebook](../notebook_examples/11_resilience.ipynb).
+
 The repository-level `evaluation/` package and `scripts/evaluate_agents.py` provide deterministic tool-choice, task, routing, retrieval and attribution regression checks. See [the evaluation guide](../evaluation/README.md) and [the notebook walkthrough](../notebook_examples/08_agent_evaluation.ipynb).
 
 When adding an example, update this manifest in the same PR and add a test/validation path appropriate to the language. Never mark a sample ready solely because it compiles or imports.
-
-
-The `security/` folder contains application-enforced tool allow-lists, role/tenant checks, argument and resource limits, one-time host approval, secret redaction and red-team fixtures. See [Security Guardrails](../docs/security-guardrails.md) and the `notebook_examples/09_security_guardrails.ipynb` walkthrough.

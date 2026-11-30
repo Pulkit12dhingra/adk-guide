@@ -726,20 +726,15 @@
     },
     {
       "id": "adk2-security-guardrails",
-      "path": "examples/security/secure_agent.py",
+      "path": "examples/security/guardrails.py",
       "language": "python",
       "status": "ready-for-behavioural-tests",
       "prerequisites": [
         "Python >=3.11",
-        "uv sync --locked --group dev",
-        "Google Gen AI credentials only for the model-backed runner"
+        "uv sync --locked --group dev"
       ],
-      "environment": [
-        "GOOGLE_API_KEY",
-        "GOOGLE_GENAI_USE_VERTEXAI",
-        "ADK_MODEL"
-      ],
-      "run": "uv run python -m examples.security.secure_agent",
+      "environment": [],
+      "run": "uv run --no-sync python -m pytest tests/test_security_guardrails.py -q",
       "validation": "python_compile"
     },
     {
@@ -773,6 +768,38 @@
       "environment": [],
       "run": "uv sync --locked --group dev --extra notebooks && uv run jupyter lab notebook_examples/09_security_guardrails.ipynb",
       "validation": "deferred"
+    },
+    {
+      "id": "adk2-resilience-long-running-job",
+      "path": "examples/resilience/long_running_job.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev"
+      ],
+      "environment": [],
+      "run": "uv run python -m examples.resilience.long_running_job",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-resilience-runner-deadline",
+      "path": "examples/resilience/agent_deadline.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI credentials only for model-backed run"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL",
+        "ADK_RUN_TIMEOUT_SECONDS"
+      ],
+      "run": "uv run python -m examples.resilience.agent_deadline",
+      "validation": "python_compile"
     }
   ]
 }

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import html
+import itertools
 import json
 import re
 import secrets
@@ -43,6 +44,9 @@ _SENSITIVE_KEYS = re.compile(
     r"(?i)(password|passwd|secret|token|api[_-]?key|credential|authorization)"
 )
 _TOOL_NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
+_ARGUMENT_NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
+_MAX_AUDIT_ARGUMENT_NAMES = 32
+_MAX_AUDIT_DIGEST_BYTES = 4_096
 
 
 class GuardrailError(RuntimeError):
@@ -102,6 +106,8 @@ def wrap_untrusted_content(text: str, *, max_chars: int = 8_000) -> str:
     """Escape source-controlled delimiters and mark passages as untrusted data."""
     if not isinstance(text, str):
         raise TypeError("untrusted content must be text")
+    if not isinstance(max_chars, int) or isinstance(max_chars, bool) or max_chars < 1:
+        raise ValueError("max_chars must be a positive integer")
     if len(text) > max_chars:
         raise ResourceLimitError(f"untrusted content exceeds the {max_chars}-character limit")
     return f"<UNTRUSTED_CONTENT>\n{html.escape(text, quote=True)}\n</UNTRUSTED_CONTENT>"
@@ -112,7 +118,7 @@ def _digest_arguments(arguments: Mapping[str, Any]) -> str:
         canonical = json.dumps(
             arguments, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
         )
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, RecursionError) as exc:
         raise ToolArgumentError("tool arguments must be JSON-serializable") from exc
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
@@ -250,14 +256,37 @@ class AuditLog:
         arguments: Mapping[str, Any] | None = None,
         approved_by: str | None = None,
         error_type: str | None = None,
+        include_argument_digest: bool = False,
     ) -> None:
-        names = (
-            tuple(sorted(str(name) for name in arguments)) if isinstance(arguments, Mapping) else ()
-        )
-        try:
-            digest = _digest_arguments(arguments) if isinstance(arguments, Mapping) else None
-        except ToolArgumentError:
-            digest = None
+        names: tuple[str, ...] = ()
+        if isinstance(arguments, dict):
+            selected_names = list(itertools.islice(arguments, _MAX_AUDIT_ARGUMENT_NAMES + 1))
+            safe_names = [
+                name
+                if isinstance(name, str)
+                and _ARGUMENT_NAME_RE.fullmatch(name)
+                and not _SENSITIVE_KEYS.search(name)
+                else "[REDACTED_ARGUMENT_NAME]"
+                for name in selected_names[:_MAX_AUDIT_ARGUMENT_NAMES]
+            ]
+            if len(arguments) > _MAX_AUDIT_ARGUMENT_NAMES:
+                safe_names.append("[TRUNCATED]")
+            names = tuple(sorted(safe_names))
+
+        digest: str | None = None
+        if include_argument_digest and isinstance(arguments, dict):
+            try:
+                encoded = json.dumps(
+                    arguments,
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    ensure_ascii=False,
+                    allow_nan=False,
+                ).encode("utf-8")
+                if len(encoded) <= _MAX_AUDIT_DIGEST_BYTES:
+                    digest = hashlib.sha256(encoded).hexdigest()
+            except (TypeError, ValueError, RecursionError):
+                digest = None
         event = AuditEvent(
             timestamp=datetime.now(timezone.utc).isoformat(timespec="seconds"),
             event_type="tool_execution",
@@ -518,10 +547,10 @@ class SecureToolExecutor:
             )
             raise ToolArgumentError("tool argument names must be strings")
         try:
-            argument_bytes = len(
-                json.dumps(arguments, ensure_ascii=False, allow_nan=False).encode("utf-8")
-            )
-        except (TypeError, ValueError) as exc:
+            serialized_arguments = json.dumps(arguments, ensure_ascii=False, allow_nan=False)
+            argument_bytes = len(serialized_arguments.encode("utf-8"))
+            argument_snapshot = json.loads(serialized_arguments)
+        except (TypeError, ValueError, RecursionError) as exc:
             self._record_denial(
                 context,
                 tool_name,
@@ -530,19 +559,14 @@ class SecureToolExecutor:
                 "arguments are not JSON serializable",
             )
             raise ToolArgumentError("tool arguments must be JSON-serializable") from exc
-        if not all(isinstance(name, str) for name in arguments):
-            self._record_denial(
-                context, tool_name, {}, ToolArgumentError, "argument names must be strings"
-            )
-            raise ToolArgumentError("tool argument names must be strings")
         if argument_bytes > self.config.max_tool_argument_bytes:
             self._record_denial(
                 context, tool_name, arguments, ResourceLimitError, "argument size limit exceeded"
             )
             raise ResourceLimitError("tool arguments exceed the configured size limit")
 
-        unknown = set(arguments) - tool.allowed_args
-        missing = tool.required_args - set(arguments)
+        unknown = set(argument_snapshot) - tool.allowed_args
+        missing = tool.required_args - set(argument_snapshot)
         if unknown or missing:
             self._record_denial(
                 context, tool_name, arguments, ToolArgumentError, "argument schema mismatch"
@@ -551,9 +575,9 @@ class SecureToolExecutor:
                 f"invalid arguments; missing={sorted(missing)}, unexpected={sorted(unknown)}"
             )
         for name, expected_type in tool.argument_types.items():
-            if name in arguments and (
-                not isinstance(arguments[name], expected_type)
-                or (expected_type is int and isinstance(arguments[name], bool))
+            if name in argument_snapshot and (
+                not isinstance(argument_snapshot[name], expected_type)
+                or (expected_type is int and isinstance(argument_snapshot[name], bool))
             ):
                 self._record_denial(
                     context, tool_name, arguments, ToolArgumentError, "argument type mismatch"
@@ -561,7 +585,7 @@ class SecureToolExecutor:
                 raise ToolArgumentError(f"argument {name!r} has an invalid type")
         if tool.argument_validator is not None:
             try:
-                tool.argument_validator(arguments)
+                tool.argument_validator(json.loads(serialized_arguments))
             except Exception as exc:
                 self._record_denial(
                     context, tool_name, arguments, ToolArgumentError, "domain validation failed"
@@ -582,7 +606,7 @@ class SecureToolExecutor:
                     context.approval_id,
                     context=context,
                     tool_name=tool_name,
-                    arguments=arguments,
+                    arguments=argument_snapshot,
                 )
             except ApprovalRequiredError:
                 self._record_denial(
@@ -591,10 +615,10 @@ class SecureToolExecutor:
                 raise
 
         try:
-            raw_result = tool.handler(arguments, context)
+            raw_result = tool.handler(json.loads(serialized_arguments), context)
             try:
                 serialized_result = json.dumps(raw_result, ensure_ascii=False, allow_nan=False)
-            except (TypeError, ValueError) as exc:
+            except (TypeError, ValueError, RecursionError) as exc:
                 raise ToolArgumentError("tool result must be JSON-serializable") from exc
             safe_result = redact_secrets(json.loads(serialized_result))
             output_bytes = len(
@@ -608,9 +632,10 @@ class SecureToolExecutor:
                 tool_name=tool_name,
                 status="failed",
                 reason="tool handler or output validation failed",
-                arguments=arguments,
+                arguments=argument_snapshot,
                 approved_by=approved_by,
                 error_type=type(exc).__name__,
+                include_argument_digest=True,
             )
             raise
 
@@ -619,8 +644,9 @@ class SecureToolExecutor:
             tool_name=tool_name,
             status="success",
             reason="policy checks passed",
-            arguments=arguments,
+            arguments=argument_snapshot,
             approved_by=approved_by,
+            include_argument_digest=True,
         )
         return safe_result
 

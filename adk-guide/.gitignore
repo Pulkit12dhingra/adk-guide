@@ -52,3 +52,6 @@ workspace/
 
 # Generated evaluation reports (committed baselines live in evaluation/baselines/)
 evaluation/results/
+
+# Local application-level checkpoints from resilience examples
+data/resilience/

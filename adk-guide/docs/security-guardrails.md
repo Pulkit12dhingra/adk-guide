@@ -23,8 +23,10 @@ The security example treats the model as an untrusted planner. Prompts and model
 3. The ADK agent receives only the tools the host explicitly registered.
 4. `SecureToolExecutor` checks the tool name, role, JSON size, required/allowed keys, argument types and optional domain validator before invoking the handler.
 5. Side-effecting tools require a separate host approval. Approval is bound to the actor, tenant, role, session, turn, tool and exact arguments, then consumed once.
-6. Tool output is serialized, redacted, size-checked and returned. Structured audit events omit raw argument values.
-7. The host records loop iterations and clears per-turn counters when the ADK invocation completes.
+6. Tool output is serialized, redacted, size-checked and returned. Structured audit events omit raw argument values; argument names are bounded and sanitized, and argument digests are created only after the input has passed schema and size validation.
+7. The host records tool-loop iterations and clears per-turn counters when the ADK invocation completes.
+
+The sample audit sink and approval manager are in-memory, process-local components. They demonstrate the policy contract, not durable audit retention, cross-worker coordination or a production approval service.
 
 ## Run the offline red-team suite
 
@@ -49,4 +51,6 @@ The example's policy documents are synthetic. For a real application, obtain ide
 - A successful citation/source ID check or a redacted output does not prove factual correctness.
 - Prompt injection cannot be reliably solved with prompt wording or string filters. Keep permissions narrow, isolate tenants, minimize secrets in model context and require review for consequential actions.
 - Secret redaction is best-effort. Prefer secret managers, short-lived credentials, least privilege and avoiding secret-bearing tool outputs altogether.
+- The in-memory audit log and approval registry are not durable or shared across workers. Production systems need an authenticated approval service and tamper-resistant, access-controlled audit storage with retention controls.
+- Tool handlers receive a JSON-normalized defensive copy of validated arguments so a handler cannot mutate the caller's original request or the audit snapshot.
 - This example does not perform third-party penetration testing and does not claim perfect prompt-injection immunity.

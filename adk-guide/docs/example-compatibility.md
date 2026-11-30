@@ -52,6 +52,16 @@ This inventory separates syntax/import validation from behavioural validation. A
 | `examples/security/secure_agent.py` | Current optional model-backed example | ADK 2.x agent exposes one read-only `FunctionTool`; trusted session mapping supplies tenant and role. No live model call is part of CI. | Validate host-specific authentication, data-layer ACLs and approval UI in consuming applications. |
 | `notebook_examples/09_security_guardrails.ipynb` | Current optional notebook | Offline walkthrough of allow-list, injection, approval, redaction and ADK tool-schema boundaries. | Keep notebook and test coverage aligned. |
 
+### Resilience and long-running workflows
+
+| Component | Current classification | Evidence / limitation | Planned action |
+|---|---|---|---|
+| `examples/resilience/primitives.py` | Current and offline-tested | Bounded retry/deadline, payload-bound in-process idempotency, atomic local checkpoint files, bounded worker queue and graceful shutdown/flush. | Replace process-local stores with durable shared services in production applications. |
+| `examples/resilience/runner.py` | Current ADK integration wrapper | Uses `Runner.run_async` abort signal, deadline, cancellation and cleanup wait; reports tasks that refuse to stop. | Validate provider-specific cancellation behaviour in each deployment. |
+| `examples/resilience/agent_deadline.py` | Current optional model-backed example | Credential-gated ADK Runner example with an application-level deadline; no live call in CI. | Tune deadlines and I/O timeouts to the consuming service's SLOs. |
+| `examples/resilience/long_running_job.py` | Current offline example | Demonstrates retry, idempotency, checkpoint/resume, bounded concurrency and graceful shutdown using synthetic operations. | Use durable idempotency and checkpoint storage for multi-process workloads. |
+| `notebook_examples/11_resilience.ipynb` | Current optional notebook | Offline retry, idempotency, checkpoint, concurrency and cancellation examples. | Keep notebook and tested primitives aligned. |
+
 ### Evaluation harness
 
 | Component | Current classification | Evidence / limitation | Planned action |
@@ -83,13 +93,3 @@ This inventory separates syntax/import validation from behavioural validation. A
 - All maintained Python sample folders passed `python -m compileall` under the selected Python 3.12.7 environment.
 - Core ADK imports passed against ADK 2.15.1; MCP imports passed with the MCP extra; A2A imports passed with the A2A extra; Agent Platform imports passed with the Agent Platform extra.
 - This does not establish that all agent executions, remote deployments, Interactions API calls or cross-language builds work. Those require the task-specific tests listed above.
-
-
-### Security guardrail examples
-
-| Example | Current classification | Evidence / limitation | Planned action |
-|---|---|---|---|
-| `examples/security/guardrails.py` | Current deterministic controls | Host-side allow-list, role checks, argument validation, resource limits, approval, audit and redaction. | Add deployment-specific policy adapters where needed. |
-| `examples/security/secure_agent.py` | Current optional model-backed agent | One read-only tool; trusted session-to-tenant mapping; model cannot choose tenant or register tools. | Add identity-provider and approval-UI adapters in a deployment reference project. |
-| `examples/security/fixtures/red_team_cases.json` | Current synthetic corpus | Direct/indirect injection, tool escalation, cross-tenant, approval bypass, resource and secret leakage cases. | Expand with reviewed domain-specific adversarial cases. |
-| `notebook_examples/09_security_guardrails.ipynb` | Current optional notebook | Offline examples of allow-list, redaction, approval and loop guards. | Keep aligned with the Python guardrail API. |
