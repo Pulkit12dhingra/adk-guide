@@ -66,6 +66,17 @@ cd adk-guide/blog_02_python_v1_java_google_io
 
 Run the relevant optional integration tests when changing MCP, A2A, database sessions, notebooks or deployment. The CI workflows are the source of truth for exact automated commands.
 
+## Dependency update automation
+
+Dependabot checks the maintained dependency ecosystems on a staggered schedule:
+
+- Python (`uv.lock`), Go modules, npm, Maven, Docker base images and GitHub Actions: weekly.
+- pre-commit hook revisions: monthly.
+
+Dependency update pull requests are not auto-merged. Review the proposed version changes, inspect upstream release notes, and run the matching language checks before merging. For Python updates, preserve `uv.lock` and verify `uv lock --check` plus the core and relevant optional-extra test suites. SDK version changes must also update `adk-guide/docs/compatibility-matrix.md` and the example compatibility inventory when behaviour or runtime support changes.
+
+The Dependabot configuration schedules version updates; security alerts and security-update pull requests are separately controlled by the repository's Dependabot security settings. Do not assume this file enables those settings.
+
 ## Credentials and data
 
 - Never commit API keys, access tokens, private keys, customer data or private documents.
