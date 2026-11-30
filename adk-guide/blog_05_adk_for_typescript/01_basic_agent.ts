@@ -8,10 +8,10 @@
  *
  * Run:
  *   export GOOGLE_API_KEY="your-api-key"
- *   npx ts-node 01_basic_agent.ts
+ *   npx adk run 01_basic_agent.ts
  */
 
-import { LlmAgent, GOOGLE_SEARCH, InMemorySessionService, Runner } from '@google/adk';
+import { LlmAgent, GOOGLE_SEARCH, InMemorySessionService, Runner, isFinalResponse } from '@google/adk';
 
 // ── Define the agent ──────────────────────────────────────────────────────────
 const rootAgent = new LlmAgent({
@@ -52,7 +52,7 @@ async function main(): Promise<void> {
   });
 
   for await (const event of eventStream) {
-    if (event.isFinalResponse()) {
+    if (isFinalResponse(event)) {
       console.log(`Agent: ${event.content?.parts?.[0]?.text ?? ''}`);
     }
   }

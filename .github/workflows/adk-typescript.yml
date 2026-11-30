@@ -1,0 +1,52 @@
+name: ADK TypeScript examples
+
+on:
+  pull_request:
+    paths:
+      - 'adk-guide/blog_05_adk_for_typescript/**'
+      - 'adk-guide/docs/compatibility-matrix.md'
+      - 'adk-guide/docs/example-compatibility.md'
+      - '.github/workflows/adk-typescript.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'adk-guide/blog_05_adk_for_typescript/**'
+      - 'adk-guide/docs/compatibility-matrix.md'
+      - 'adk-guide/docs/example-compatibility.md'
+      - '.github/workflows/adk-typescript.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: adk-typescript-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: adk-guide/blog_05_adk_for_typescript
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.13.0
+          cache: npm
+          cache-dependency-path: adk-guide/blog_05_adk_for_typescript/package-lock.json
+
+      - name: Pin npm version
+        run: npm install --global npm@11.8.0
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Type-check examples
+        run: npm run typecheck
+
+      - name: Build examples
+        run: npm run build
