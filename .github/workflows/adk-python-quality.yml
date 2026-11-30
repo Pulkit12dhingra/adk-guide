@@ -113,3 +113,44 @@ jobs:
 
       - name: Test local MCP and A2A protocol integrations
         run: uv run --no-sync python -m pytest tests/test_mcp_a2a_integrations.py -q
+
+  rag-notebook:
+    name: Grounded RAG notebook execution
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: adk-guide
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: adk-guide/uv.lock
+
+      - name: Install optional notebook environment
+        run: uv sync --locked --group dev --extra notebooks
+
+      - name: Execute grounded RAG notebook offline
+        run: |
+          uv run --no-sync python - <<'PY'
+          import nbformat
+          from nbclient import NotebookClient
+
+          path = "notebook_examples/07_grounded_rag.ipynb"
+          notebook = nbformat.read(path, as_version=4)
+          NotebookClient(
+              notebook,
+              timeout=120,
+              kernel_name="python3",
+              resources={"metadata": {"path": "."}},
+          ).execute()
+          print(f"Executed {len(notebook.cells)} notebook cells successfully")
+          PY

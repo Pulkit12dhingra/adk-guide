@@ -46,3 +46,6 @@ data/*.sqlite3
 
 # Local MCP workspace fixtures and user documents
 workspace/
+
+# Jupyter transient files
+.ipynb_checkpoints/
