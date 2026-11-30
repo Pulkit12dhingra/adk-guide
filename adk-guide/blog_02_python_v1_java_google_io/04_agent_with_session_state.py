@@ -10,16 +10,20 @@ and how to initialise state before a pipeline runs.
 """
 
 import asyncio
+import os
 
-from google.adk.agents import LlmAgent, SequentialAgent
+from google.adk import Workflow
+from google.adk.agents import LlmAgent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
+from google.adk.workflow import START
 from google.genai import types
 
 # ── Agent 1: Profile Builder — writes initial user profile to state ──────────
 profile_builder = LlmAgent(
     name="profile_builder",
-    model="gemini-2.5-flash",
+    model=os.getenv("ADK_MODEL", "gemini-2.5-flash"),
+    mode="single_turn",
     instruction=(
         "Extract the user's name, goals, and skill level from their message. "
         "Save a structured profile to session state key 'user_profile' in this format:\n"
@@ -33,10 +37,11 @@ profile_builder = LlmAgent(
 # ── Agent 2: Plan Creator — reads profile, writes learning plan ───────────────
 plan_creator = LlmAgent(
     name="plan_creator",
-    model="gemini-2.5-flash",
+    model=os.getenv("ADK_MODEL", "gemini-2.5-flash"),
+    mode="single_turn",
     instruction=(
-        "Read the user profile from session state key 'user_profile'. "
-        "Create a 7-day personalised learning plan tailored to their goals and skill level. "
+        "Use the user profile below to create a 7-day personalised learning plan tailored "
+        "to their goals and skill level.\n{user_profile}\n"
         "Format as a numbered day-by-day plan. "
         "Save the plan to session state key 'learning_plan'."
     ),
@@ -48,10 +53,11 @@ plan_creator = LlmAgent(
 # ── Agent 3: Resource Curator — reads plan, writes recommended resources ──────
 resource_curator = LlmAgent(
     name="resource_curator",
-    model="gemini-2.5-flash",
+    model=os.getenv("ADK_MODEL", "gemini-2.5-flash"),
+    mode="single_turn",
     instruction=(
-        "Read the learning plan from session state key 'learning_plan'. "
-        "For each day in the plan, suggest 2 specific resources (docs, videos, or tutorials). "
+        "Use this learning plan to suggest two specific resources for each day "
+        "(docs, videos, or tutorials).\n{learning_plan}\n"
         "Prioritise official Google ADK documentation and GitHub samples. "
         "Save curated resources to session state key 'resources'."
     ),
@@ -63,10 +69,12 @@ resource_curator = LlmAgent(
 # ── Agent 4: Summary Agent — reads all state, produces final output ───────────
 final_summary = LlmAgent(
     name="final_summary",
-    model="gemini-2.5-flash",
+    model=os.getenv("ADK_MODEL", "gemini-2.5-flash"),
+    mode="single_turn",
     instruction=(
-        "Read these session state keys: 'user_profile', 'learning_plan', 'resources'. "
-        "Combine them into a beautifully formatted personalised learning guide. "
+        "Combine the following user profile, learning plan and resources into a "
+        "well-formatted personalised learning guide.\n"
+        "PROFILE:\n{user_profile}\nPLAN:\n{learning_plan}\nRESOURCES:\n{resources}\n"
         "Structure it with: Welcome message, User Profile, 7-Day Plan with Resources, "
         "and a motivational closing."
     ),
@@ -75,10 +83,10 @@ final_summary = LlmAgent(
 
 
 # ── Pipeline ──────────────────────────────────────────────────────────────────
-onboarding_pipeline = SequentialAgent(
+onboarding_pipeline = Workflow(
     name="onboarding_pipeline",
     description="Personalised user onboarding: profile → plan → resources → guide.",
-    sub_agents=[profile_builder, plan_creator, resource_curator, final_summary],
+    edges=[(START, profile_builder, plan_creator, resource_curator, final_summary)],
 )
 
 
@@ -99,7 +107,7 @@ async def main():
     )
 
     runner = Runner(
-        agent=onboarding_pipeline,
+        node=onboarding_pipeline,
         app_name="onboarding_app",
         session_service=session_service,
     )
@@ -117,9 +125,8 @@ async def main():
         session_id=session.id,
         new_message=types.Content(role="user", parts=[types.Part(text=user_intro)]),
     ):
-        if event.is_final_response():
-            print("=== Personalised Learning Guide ===")
-            print(event.content.parts[0].text)
+        if event.output is not None:
+            print(f"[{event.node_info.path}] {event.output}\n")
 
     # Show final session state
     final_session = await session_service.get_session(

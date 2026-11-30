@@ -1,107 +1,78 @@
-"""
-Blog 02 — ADK Python v1.0 & Java ADK (Google I/O, May 2025)
-Example 1: Sequential Agent Pipeline
+"""Blog 02, migrated to the current ADK 2.x Workflow graph API.
 
-Source: https://developers.googleblog.com/agents-adk-agent-engine-a2a-enhancements-google-io/
+The original example used SequentialAgent. Template workflow agents are
+being retired in Python ADK 2.x; new projects should express the same ordered
+pipeline with Workflow edges. The specialist agents run in single-turn mode.
 
-A SequentialAgent runs its sub-agents one after another in order.
-Each agent's output is passed into the session state so the next agent
-can build upon it. Perfect for multi-step pipelines.
-
-Pipeline: Researcher → Summariser → Report Writer
+Run from the adk-guide project directory after setting model credentials:
+    uv run python blog_02_python_v1_java_google_io/01_sequential_agent_pipeline.py
 """
 
 import asyncio
+import os
 
-from google.adk.agents import LlmAgent, SequentialAgent
+from google.adk import Workflow
+from google.adk.agents import Agent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
-from google.adk.tools import google_search
+from google.adk.workflow import START
 from google.genai import types
 
-# ── Step 1: Research Agent ────────────────────────────────────────────────────
-researcher = LlmAgent(
+MODEL = os.getenv("ADK_MODEL", "gemini-2.5-flash")
+APP_NAME = "sequential_research_pipeline"
+
+researcher = Agent(
     name="researcher",
-    model="gemini-2.5-flash",
-    instruction=(
-        "You are a web researcher. Search the web for information on the topic "
-        "provided by the user. Collect key facts, data, and quotes. "
-        "Save your raw research notes to the session state key 'research_notes'."
-    ),
-    description="Searches the web and collects raw research notes.",
-    tools=[google_search],
-    output_key="research_notes",  # saves output to session state
+    model=MODEL,
+    mode="single_turn",
+    instruction="Research the user's topic and return concise factual notes. Flag uncertainty.",
+    description="Collects research notes for the requested topic.",
+    output_key="research_notes",
 )
 
-
-# ── Step 2: Summariser Agent ──────────────────────────────────────────────────
-summariser = LlmAgent(
+summariser = Agent(
     name="summariser",
-    model="gemini-2.5-flash",
-    instruction=(
-        "You are an expert editor. Read the research notes from session state "
-        "(key: 'research_notes') and distil them into 5 clear bullet points. "
-        "Save your summary to session state key 'summary'."
-    ),
-    description="Distils raw research into 5 bullet-point summary.",
+    model=MODEL,
+    mode="single_turn",
+    instruction="Summarise the research notes in {research_notes} into five clear points.",
+    description="Condenses the research notes into five key points.",
     output_key="summary",
 )
 
-
-# ── Step 3: Report Writer Agent ───────────────────────────────────────────────
-report_writer = LlmAgent(
+report_writer = Agent(
     name="report_writer",
-    model="gemini-2.5-flash",
+    model=MODEL,
+    mode="single_turn",
     instruction=(
-        "You are a professional report writer. Read the summary from session "
-        "state (key: 'summary') and expand it into a polished 3-paragraph report "
-        "with an introduction, main findings, and conclusion. "
-        "Save the final report to session state key 'final_report'."
+        "Turn the summary in {summary} into a short structured report with a title and conclusion."
     ),
-    description="Expands the summary into a polished written report.",
-    output_key="final_report",
+    description="Writes the final report from the summary.",
+)
+
+root_agent = Workflow(
+    name="sequential_research_workflow",
+    description="A sequential research, summary and report-writing graph.",
+    edges=[(START, researcher, summariser, report_writer)],
 )
 
 
-# ── Sequential Pipeline ───────────────────────────────────────────────────────
-research_pipeline = SequentialAgent(
-    name="research_pipeline",
-    description="End-to-end pipeline: research → summarise → write report.",
-    sub_agents=[researcher, summariser, report_writer],
-)
-
-
-# ── Run the pipeline ──────────────────────────────────────────────────────────
-async def main():
+async def main() -> None:
+    if (
+        not os.getenv("GOOGLE_API_KEY")
+        and os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "false").lower() != "true"
+    ):
+        raise SystemExit("Set GOOGLE_API_KEY or configure Vertex AI authentication before running.")
     session_service = InMemorySessionService()
-    session = await session_service.create_session(app_name="pipeline_app", user_id="user_01")
-    runner = Runner(
-        agent=research_pipeline,
-        app_name="pipeline_app",
-        session_service=session_service,
-    )
-
-    topic = "Google Agent Development Kit (ADK) features and capabilities in 2025"
-    print(f"Pipeline topic: {topic}\n")
-    print("Running: Researcher → Summariser → Report Writer\n")
-
+    session = await session_service.create_session(app_name=APP_NAME, user_id="user_01")
+    runner = Runner(node=root_agent, app_name=APP_NAME, session_service=session_service)
+    prompt = "Research the benefits and limitations of retrieval-augmented generation."
     async for event in runner.run_async(
         user_id="user_01",
         session_id=session.id,
-        new_message=types.Content(role="user", parts=[types.Part(text=topic)]),
+        new_message=types.Content(role="user", parts=[types.Part(text=prompt)]),
     ):
-        if event.is_final_response():
-            print("=== Final Report ===")
-            print(event.content.parts[0].text)
-
-    # Inspect session state after pipeline completes
-    session_data = await session_service.get_session(
-        app_name="pipeline_app", user_id="user_01", session_id=session.id
-    )
-    print("\n=== Session State Keys ===")
-    for key in ["research_notes", "summary", "final_report"]:
-        if key in session_data.state:
-            print(f"✓ {key}: {len(session_data.state[key])} characters")
+        if event.output is not None:
+            print(f"[{event.node_info.path}] {event.output}\n")
 
 
 if __name__ == "__main__":
