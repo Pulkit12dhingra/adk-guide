@@ -10,8 +10,8 @@
 | Python | Python `>=3.11` | The current official ADK Python package requires Python 3.11 or later. |
 | Python ADK | `google-adk>=2.15.1,<3.0` | 2.15.1 is the latest stable release verified on 2026-11-30 (released 2026-11-24). Keep the lockfile committed and update deliberately. |
 | Google Gen AI SDK | `google-genai>=2.34,<3.0` | Directly used by examples; ADK 2.15.1 requires the 2.34 line. The upper bound avoids the documented Gen AI SDK 3.x breaking changes. |
-| A2A | `uv sync --extra a2a` | Uses the official ADK A2A extra, not a separate unbounded direct dependency. |
-| MCP | `uv sync --extra mcp` | MCP is an optional ADK extra and is not required by every example. |
+| A2A | `uv sync --extra a2a` | Uses the official ADK A2A extra plus `a2a-sdk>=1,<2` to select the current protocol SDK line. |
+| MCP | `uv sync --extra mcp` | Uses the official ADK MCP extra plus `mcp>=2,<3`; new server examples use the MCP 2.x `MCPServer` API. |
 | Database sessions | `uv sync --extra db` | SQLAlchemy-backed `DatabaseSessionService` is optional; local in-memory and SQLite memory examples do not need this extra. |
 | Agent Platform | `uv sync --extra agent-platform` | Cloud/deployment dependencies remain optional and are not installed for local examples. |
 
@@ -35,6 +35,15 @@ The repository is an example collection, not a distributable Python package. `to
 - [ADK Go installation and toolchain requirements](https://github.com/google/adk-go)
 - [ADK TypeScript releases](https://github.com/google/adk-js/releases)
 - [ADK Java releases](https://github.com/google/adk-java/releases)
+
+## Protocol SDK snapshot
+
+| Protocol SDK | Locked version verified on 2026-11-30 | Project constraint | Integration |
+|---|---|---|---|
+| MCP Python SDK | 2.3.0 | `mcp>=2.0,<3.0` | ADK `McpToolset`, local stdio and remote Streamable HTTP |
+| A2A SDK | 1.3.1 | `a2a-sdk>=1.0,<2.0` | ADK `to_a2a` server and `RemoteA2aAgent(use_legacy=False)` client |
+
+These SDKs are optional. Their versions are deliberately selected by explicit extras so the default Python install remains lightweight.
 
 ## Python 1.x to 2.x migration risks found in this repository
 
