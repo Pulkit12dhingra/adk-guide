@@ -86,6 +86,25 @@ Live evaluations are a separate explicit opt-in and require a model, budget, cas
 
 ---
 
+## Resilience, retries and long-running workflows
+
+The resilience examples cover bounded exponential backoff with jitter, transient/permanent error classification, idempotency and deduplication, application-level checkpoint/resume, bounded concurrency/backpressure, ADK Runner deadlines, cooperative cancellation and graceful shutdown/flush.
+
+- Offline example: `examples/resilience/long_running_job.py`
+- Credential-gated ADK Runner deadline example: `examples/resilience/agent_deadline.py`
+- Guide: [Resilience and Long-Running Workflows](docs/resilience-and-long-running-workflows.md)
+- Notebook: `notebook_examples/11_resilience.ipynb`
+
+Run the offline tests without credentials:
+
+```bash
+uv run --no-sync python -m pytest tests/test_resilience.py -q
+```
+
+Checkpointing and idempotency are explicitly application-level examples. The included ledger is in-memory and the checkpoint store is local JSON; neither is a distributed workflow engine.
+
+---
+
 ## Grounded RAG reference pattern
 
 The local RAG examples use SQLite FTS5 for deterministic lexical retrieval, with tenant-scoped search, idempotent ingestion, stable source IDs, evidence qualification, citation membership checks and prompt-injection-aware context boundaries. No vector database or hosted service is required.

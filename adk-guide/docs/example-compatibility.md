@@ -44,6 +44,16 @@ This inventory separates syntax/import validation from behavioural validation. A
 | MCP protocol examples | Current optional integration | MCP SDK 2.3.0; `MCPServer`, `McpToolset`, stdio and Streamable HTTP. | Local stdio handshake, tool discovery and tool invocation tests run in the optional protocol CI job. |
 | A2A protocol examples | Current optional integration | A2A SDK 1.3.1; `to_a2a` server and `RemoteA2aAgent(use_legacy=False)` client with the current integration extension. | Agent Card endpoint, protocol version and client integration configuration are tested locally; model-backed remote conversations are not run in CI. |
 
+### Resilience and long-running workflows
+
+| Component | Current classification | Evidence / limitation | Planned action |
+|---|---|---|---|
+| `examples/resilience/primitives.py` | Current and offline-tested | Bounded retry/deadline, payload-bound in-process idempotency, atomic local checkpoint files, bounded worker queue and graceful shutdown/flush. | Replace process-local stores with durable shared services in production applications. |
+| `examples/resilience/runner.py` | Current ADK integration wrapper | Uses `Runner.run_async` abort signal, deadline, cancellation and cleanup wait; reports tasks that refuse to stop. | Validate provider-specific cancellation behaviour in each deployment. |
+| `examples/resilience/agent_deadline.py` | Current optional model-backed example | Credential-gated ADK Runner example with an application-level deadline; no live call in CI. | Tune deadlines and I/O timeouts to the consuming service's SLOs. |
+| `examples/resilience/long_running_job.py` | Current offline example | Demonstrates retry, idempotency, checkpoint/resume, bounded concurrency and graceful shutdown using synthetic operations. | Use durable idempotency and checkpoint storage for multi-process workloads. |
+| `notebook_examples/11_resilience.ipynb` | Current optional notebook | Offline retry, idempotency, checkpoint, concurrency and cancellation examples. | Keep notebook and tested primitives aligned. |
+
 ### Evaluation harness
 
 | Component | Current classification | Evidence / limitation | Planned action |

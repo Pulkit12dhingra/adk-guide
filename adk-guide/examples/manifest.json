@@ -723,6 +723,38 @@
       "environment": [],
       "run": "uv run python -m scripts.evaluate_agents mock",
       "validation": "python_compile"
+    },
+    {
+      "id": "adk2-resilience-long-running-job",
+      "path": "examples/resilience/long_running_job.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev"
+      ],
+      "environment": [],
+      "run": "uv run python -m examples.resilience.long_running_job",
+      "validation": "python_compile"
+    },
+    {
+      "id": "adk2-resilience-runner-deadline",
+      "path": "examples/resilience/agent_deadline.py",
+      "language": "python",
+      "status": "ready-for-behavioural-tests",
+      "prerequisites": [
+        "Python >=3.11",
+        "uv sync --locked --group dev",
+        "Google Gen AI credentials only for model-backed run"
+      ],
+      "environment": [
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "ADK_MODEL",
+        "ADK_RUN_TIMEOUT_SECONDS"
+      ],
+      "run": "uv run python -m examples.resilience.agent_deadline",
+      "validation": "python_compile"
     }
   ]
 }
