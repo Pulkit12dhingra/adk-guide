@@ -43,3 +43,6 @@ vendor/
 data/*.db
 data/*.sqlite
 data/*.sqlite3
+
+# Local MCP workspace fixtures and user documents
+workspace/
